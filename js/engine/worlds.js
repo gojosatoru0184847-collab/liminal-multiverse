@@ -230,14 +230,15 @@ export function buildHub(ctx) {
     const w = WORLDS[member.worldId];
     const accent = new THREE.Color(w.accent);
     const group = new THREE.Group();
-    const angle = THREE.MathUtils.degToRad(-52 + i * 26);
+    const angle = THREE.MathUtils.degToRad(-62.5 + i * (125 / (MEMBERS.length - 1)));
     // Vòng cung thu hẹp trên màn hình dọc để 5 portal vừa khung hình điện thoại
     const aspectNow = ctx.camera?.aspect || 1.6;
     const arcR = aspectNow < 0.8 ? 6.1 : aspectNow < 1.25 ? 8.4 : 10.2;
     // Phân tầng chiều sâu: cổng giữa lớn/gần nhất, hai bên lùi xa dần (không đều tăm tắp)
-    const depthZ = [-6.8, -4.4, -2.4, -4.4, -6.8][i];
-    const heightY = [1.5, 2.3, 2.9, 2.3, 1.5][i];
-    const portalScale = [0.84, 1, 1.13, 1, 0.84][i];
+    const centerDist = 1 - Math.abs(i / (MEMBERS.length - 1) - 0.5) * 2;
+    const depthZ = -6.8 + centerDist * 4.4;
+    const heightY = 1.5 + centerDist * 1.4;
+    const portalScale = 0.84 + centerDist * 0.29;
     group.position.set(Math.sin(angle) * arcR, heightY, depthZ);
     group.scale.setScalar(portalScale);
 
@@ -396,7 +397,6 @@ export function buildChromeWorld(ctx) {
     update(t, dt) {
       if (ctx.reducedMotion) return;
       if (anchor) { anchor.position.y = anchor.userData.baseY + Math.sin(t * 0.65) * 0.13; anchor.userData.rings.forEach((r) => r.lookAt(ctx.camera.position)); }
-      if (anchor) { anchor.position.y = anchor.userData.baseY + Math.sin(t * 0.65) * 0.13; anchor.userData.rings.forEach((r) => r.lookAt(ctx.camera.position)); }
       planet.rotation.y = t * 0.06;
       orbiters.forEach(o => { o.pivot.rotation.z = 0; o.pivot.rotateZ(o.speed * dt); });
       monos.forEach((m, i) => { m.rotation.y += m.userData.spin * dt; m.position.y = m.userData.baseY + Math.sin(t * 0.4 + i) * 0.18; });
@@ -476,7 +476,6 @@ export function buildCosmicWorld(ctx) {
     cameraPos: new THREE.Vector3(0, 2.8, 13), lookAt: new THREE.Vector3(0, 3, -8),
     update(t, dt) {
       if (ctx.reducedMotion) return;
-      if (anchor) { anchor.position.y = anchor.userData.baseY + Math.sin(t * 0.65) * 0.13; anchor.userData.rings.forEach((r) => r.lookAt(ctx.camera.position)); }
       if (anchor) { anchor.position.y = anchor.userData.baseY + Math.sin(t * 0.65) * 0.13; anchor.userData.rings.forEach((r) => r.lookAt(ctx.camera.position)); }
       planet.rotation.y = t * 0.09; moon.rotation.y = t * 0.05;
       pRing.rotation.z = t * 0.04;
@@ -805,6 +804,84 @@ export function buildNeonWorld(ctx) {
   };
 }
 
+// ============================================================
+// WORLD 06 — SUNSET REACH (Anh Định)
+// Hoàng hôn trên mặt nước: trời gradient ấm, mặt trời lặn, cầu vòm
+// in bóng, đom đóm/ánh sáng ấm trôi. Camera: trôi ngang dọc bờ.
+// ============================================================
+export function buildSunsetWorld(ctx) {
+  const scene = baseScene(0x140d0b, 0.015);
+  scene.add(new THREE.AmbientLight(0x8a5a44, 1.6));
+  const sunLight = new THREE.DirectionalLight(0xffb37a, 2.6);
+  sunLight.position.set(-6, 5, -18); scene.add(sunLight);
+  const warm = new THREE.PointLight(0xff9e5e, 90, 60, 1.7);
+  warm.position.set(-3, 4, -12); scene.add(warm);
+
+  // Vòm trời gradient hoàng hôn (canvas texture trên cầu BackSide, không ăn fog)
+  const sc = document.createElement('canvas'); sc.width = 64; sc.height = 512;
+  const sg = sc.getContext('2d');
+  const sgrad = sg.createLinearGradient(0, 0, 0, 512);
+  sgrad.addColorStop(0, '#24344f'); sgrad.addColorStop(0.45, '#7a5a52');
+  sgrad.addColorStop(0.68, '#d98a5e'); sgrad.addColorStop(0.78, '#ffb37a');
+  sgrad.addColorStop(0.86, '#3a2418'); sgrad.addColorStop(1, '#120b08');
+  sg.fillStyle = sgrad; sg.fillRect(0, 0, 64, 512);
+  const skyTex = new THREE.CanvasTexture(sc); skyTex.colorSpace = THREE.SRGBColorSpace;
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(70, 32, 18),
+    new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false, depthWrite: false }));
+  scene.add(sky);
+
+  // Mặt trời lặn + quầng sáng
+  const sun = new THREE.Mesh(new THREE.SphereGeometry(3.1, 40, 28),
+    new THREE.MeshBasicMaterial({ color: 0xffc38a, fog: false }));
+  sun.position.set(-3, 4.6, -30); scene.add(sun);
+  const sunGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: glowTex(), color: 0xff9e5e, transparent: true, opacity: 0.5,
+    depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
+  }));
+  sunGlow.scale.set(19, 19, 1); sunGlow.position.copy(sun.position); scene.add(sunGlow);
+
+  // Mặt nước phản chiếu + vệt sáng mặt trời loang trên nước
+  const sea = new THREE.Mesh(new THREE.CircleGeometry(48, 48),
+    new THREE.MeshStandardMaterial({ color: 0x16222e, metalness: 0.85, roughness: 0.18, envMap: chromeEnv(), envMapIntensity: 0.7 }));
+  sea.rotation.x = -Math.PI / 2; sea.position.y = -2.6; scene.add(sea);
+  const glintMat = new THREE.MeshBasicMaterial({
+    color: 0xff9e5e, transparent: true, opacity: 0.16,
+    depthWrite: false, blending: THREE.AdditiveBlending,
+  });
+  const glint = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 30), glintMat);
+  glint.rotation.x = -Math.PI / 2; glint.position.set(-3, -2.55, -13); scene.add(glint);
+
+  // Cầu vòm in bóng phía xa + cột đá hai bên bờ (silhouette)
+  const silMat = new THREE.MeshStandardMaterial({ color: 0x120c09, roughness: 1, metalness: 0.05 });
+  const bridge = new THREE.Mesh(new THREE.TorusGeometry(9, 0.22, 10, 48, Math.PI), silMat);
+  bridge.position.set(0, -2.6, -19); scene.add(bridge);
+  for (let i = 0; i < 10; i++) {
+    const side = i % 2 ? 1 : -1;
+    const h = rand(2.5, 7);
+    const rock = new THREE.Mesh(pick([new THREE.ConeGeometry(rand(0.9, 1.8), h, 7), new THREE.BoxGeometry(rand(1, 2), h, rand(1, 2))]), silMat);
+    rock.position.set(side * rand(7, 17), -2.6 + h / 2, rand(-22, 2));
+    rock.rotation.y = rand(0, 3); rock.rotation.z = rand(-0.08, 0.08);
+    scene.add(rock);
+  }
+  scene.add(particles(ctx.mobile ? 350 : 700, [17, 6, 14], 0xffc98a, 0.07, 2.5));
+
+  const anchor = addAvatarAnchor(scene, 'sunset', new THREE.Vector3(3.2, 2.6, -7), 2.4);
+  return {
+    scene, portals: [],
+    cameraPos: new THREE.Vector3(0, 2.4, 12), lookAt: new THREE.Vector3(-1, 3, -12),
+    update(t, dt) {
+      if (ctx.reducedMotion) return;
+      if (anchor) { anchor.position.y = anchor.userData.baseY + Math.sin(t * 0.65) * 0.13; anchor.userData.rings.forEach((r) => r.lookAt(ctx.camera.position)); }
+      sunGlow.material.opacity = 0.46 + Math.sin(t * 0.8) * 0.07;
+      glintMat.opacity = 0.13 + Math.sin(t * 1.7) * 0.045;
+      warm.intensity = 85 + Math.sin(t * 0.7) * 14;
+      // Camera trôi ngang dọc bờ, giữ hoàng hôn trong khung hình
+      ctx.camera.position.set(Math.sin(t * 0.06) * 2.4, 2.4 + Math.sin(t * 0.09) * 0.45, 12);
+      ctx.camera.lookAt(-1 + Math.sin(t * 0.06) * 0.7, 3.1, -12);
+    },
+  };
+}
+
 export const BUILDERS = {
   hub: buildHub,
   chrome: buildChromeWorld,
@@ -812,4 +889,5 @@ export const BUILDERS = {
   abandoned: buildAbandonedWorld,
   dream: buildDreamWorld,
   neon: buildNeonWorld,
+  sunset: buildSunsetWorld,
 };

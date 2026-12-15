@@ -59,8 +59,11 @@ export class Engine {
 
     addEventListener('resize', () => this.handleResize());
     addEventListener('pointermove', (e) => this.handlePointer(e), { passive: true });
-    canvas.addEventListener('pointerdown', (e) => { this.downPos = { x: e.clientX, y: e.clientY }; });
-    canvas.addEventListener('pointerup', (e) => {
+    // Lắng nghe ở window (không chỉ canvas): lớp Hero phủ lên canvas sẽ chặn
+    // sự kiện chạm tới canvas, khiến chạm vào portal không ăn.
+    addEventListener('pointerdown', (e) => { this.downPos = { x: e.clientX, y: e.clientY }; });
+    addEventListener('pointerup', (e) => {
+      if (e.target?.closest?.('a,button,input,textarea,select')) { this.downPos = null; return; }
       // Chỉ tính click khi không phải drag
       if (!this.downPos) return;
       const dx = e.clientX - this.downPos.x, dy = e.clientY - this.downPos.y;

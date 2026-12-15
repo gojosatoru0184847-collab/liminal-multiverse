@@ -20,6 +20,7 @@ const AUDIO_ROOTS = { hub: 110, chrome: 98, cosmic: 110, abandoned: 87.31, dream
 let engine = null;
 let currentMember = null;
 let transitioning = false;
+let savedScroll = 0;
 let lastClient = { x: innerWidth / 2, y: innerHeight / 2 };
 const labelEls = new Map();
 
@@ -81,7 +82,7 @@ function renderProjects() {
       <div class="projects-empty reveal">
         <div class="pe-big">Chưa có triển lãm<br>công khai.</div>
         <p>Khi Liminal Team có dự án chính thức, chúng sẽ xuất hiện tại đây như một phòng trưng bày
-        trong đa vũ trụ — không bịa đặt hạng mục. Hiện tại, hãy khám phá năm thế giới thành viên
+        trong đa vũ trụ — không bịa đặt hạng mục. Hiện tại, hãy khám phá sáu thế giới thành viên
         hoặc kết nối trực tiếp qua mục Liên hệ.</p>
       </div>`;
     return;
@@ -163,6 +164,8 @@ function enterWorld(memberId, { viaPortalHit = null } = {}) {
       currentMember = m;
       setAccent(m);
       renderWorldBlock(m);
+      savedScroll = scrollY;
+      document.documentElement.style.overflow = 'hidden'; // khóa cuộn trang nền khi đang trong world
       document.body.classList.add('in-world');
       document.body.classList.remove('menu-open');
       if (audio.enabled) audio.retune(AUDIO_ROOTS[m.worldId] || 110);
@@ -190,6 +193,8 @@ function exitWorld() {
     currentMember = null;
     setAccent(null);
     document.body.classList.remove('in-world');
+    document.documentElement.style.overflow = '';
+    window.scrollTo({ top: savedScroll, behavior: 'auto' });
     history.replaceState(null, '', '#multiverse');
     if (audio.enabled) audio.retune(AUDIO_ROOTS.hub);
     if (hit && engine?.available && !reduced) {

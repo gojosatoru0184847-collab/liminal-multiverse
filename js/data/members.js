@@ -83,6 +83,19 @@ export const WORLDS = {
     description:
       'Thành phố tương lai với đường ánh sáng chạy dọc kiến trúc và dòng chuyển động không ngừng.',
   },
+  sunset: {
+    id: 'sunset',
+    index: '06',
+    name: 'SUNSET REACH',
+    accent: '#ff9e5e',
+    accent2: '#ffd9a0',
+    fog: 0x140d0b,
+    bg: '#140d0b',
+    builder: 'buildSunsetWorld',
+    camera: 'lateral-drift',
+    description:
+      'Bờ hoàng hôn yên tĩnh: mặt trời lặn trên mặt nước, cầu vòm in bóng và ánh sáng ấm cuối ngày.',
+  },
 };
 
 export const MEMBERS = [
@@ -145,6 +158,18 @@ export const MEMBERS = [
     projects: [],
     socialLinks: [{ label: 'Zalo', url: 'https://zalo.me/0392404724', display: 'zalo.me' }],
     worldId: 'neon',
+  },
+  {
+    id: 'anh-dinh',
+    username: 'Anh Định',
+    displayName: 'Anh Định',
+    avatar: 'avata6.jpg',
+    role: null,
+    description: null,
+    skills: [],
+    projects: [],
+    socialLinks: [{ label: 'Zalo', url: 'https://zalo.me/0862937139', display: 'zalo.me' }],
+    worldId: 'sunset',
   },
 ];
 
