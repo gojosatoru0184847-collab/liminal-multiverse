@@ -165,13 +165,12 @@ export function buildHub(ctx) {
   // Huy chương halo phía sau các portal: vòng mỏng tinh tế, KHÔNG cắt ngang chữ Hero.
   const bigRing = new THREE.Group();
   const chrome = new THREE.MeshStandardMaterial({ color: 0xd7e3f0, metalness: 1, roughness: 0.18, envMap: chromeEnv(), envMapIntensity: 1.1 });
-  const ring1 = new THREE.Mesh(new THREE.TorusGeometry(4.1, 0.09, 18, 128), chrome);
-  const ring2 = new THREE.Mesh(new THREE.TorusGeometry(5.1, 0.04, 14, 128),
+  // Chỉ vòng ĐỒNG TÂM phẳng nhìn thẳng — tuyệt đối không vòng nghiêng cắt ngang UI
+  const ring1 = new THREE.Mesh(new THREE.TorusGeometry(3.6, 0.07, 18, 128), chrome);
+  const ring2 = new THREE.Mesh(new THREE.TorusGeometry(4.4, 0.03, 14, 128),
     new THREE.MeshStandardMaterial({ color: 0x9fd8ff, metalness: 0.9, roughness: 0.25, emissive: 0x1b4a63, envMap: chromeEnv(), envMapIntensity: 0.9 }));
-  ring2.rotation.x = 0.32;
-  const ring3 = new THREE.Mesh(new THREE.TorusGeometry(6.4, 0.018, 10, 160),
-    new THREE.MeshBasicMaterial({ color: 0x5ec8e8, transparent: true, opacity: 0.32 }));
-  ring3.rotation.x = -0.14;
+  const ring3 = new THREE.Mesh(new THREE.TorusGeometry(5.4, 0.014, 10, 160),
+    new THREE.MeshBasicMaterial({ color: 0x5ec8e8, transparent: true, opacity: 0.18 }));
   bigRing.add(ring1, ring2, ring3);
   bigRing.position.set(0, 3.2, -12.5);
   scene.add(bigRing);
@@ -204,9 +203,9 @@ export function buildHub(ctx) {
   // Khối hình học trôi xung quanh
   const floaters = [];
   for (let i = 0; i < (ctx.mobile ? 14 : 30); i++) {
-    const geo = pick([new THREE.IcosahedronGeometry(rand(0.14, 0.5), 0), new THREE.OctahedronGeometry(rand(0.14, 0.42), 0), new THREE.TetrahedronGeometry(rand(0.16, 0.45), 0)]);
-    const m = new THREE.Mesh(geo, Math.random() > 0.5 ? chrome : new THREE.MeshStandardMaterial({ color: 0x12303f, metalness: 0.7, roughness: 0.35, emissive: 0x0a2f42 }));
-    m.position.set(rand(-17, 17), rand(-2, 9), rand(-14, 3));
+    const geo = pick([new THREE.IcosahedronGeometry(rand(0.09, 0.3), 0), new THREE.OctahedronGeometry(rand(0.09, 0.26), 0), new THREE.TetrahedronGeometry(rand(0.1, 0.28), 0)]);
+    const m = new THREE.Mesh(geo, Math.random() > 0.78 ? chrome : new THREE.MeshStandardMaterial({ color: 0x111b28, metalness: 0.7, roughness: 0.4, emissive: 0x081826 }));
+    m.position.set(rand(-17, 17), rand(-1, 7.5), rand(-16, -7));
     m.userData.spin = new THREE.Vector3(rand(-0.5, 0.5), rand(-0.5, 0.5), rand(-0.5, 0.5));
     m.userData.baseY = m.position.y;
     scene.add(m); floaters.push(m);
@@ -296,7 +295,7 @@ export function buildHub(ctx) {
     lookAt: new THREE.Vector3(0, 2.4, -3),
     update(t, dt) {
       if (!ctx.reducedMotion) {
-        bigRing.rotation.z = t * 0.035; ring2.rotation.y = t * 0.07; ring3.rotation.x = -0.14 + Math.sin(t * 0.12) * 0.07;
+        bigRing.rotation.z = t * 0.03; ring2.rotation.y = Math.sin(t * 0.1) * 0.06; ring3.rotation.x = Math.sin(t * 0.12) * 0.03;
         floaters.forEach((f, i) => {
           f.rotation.x += f.userData.spin.x * dt; f.rotation.y += f.userData.spin.y * dt;
           f.position.y = f.userData.baseY + Math.sin(t * 0.5 + i * 1.7) * 0.35;
