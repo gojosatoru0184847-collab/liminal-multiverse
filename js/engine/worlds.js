@@ -162,26 +162,35 @@ export function buildHub(ctx) {
   scene.add(particles(ctx.mobile ? 700 : 1500, [34, 18, 26], 0xbdd7f2, 0.07, 4));
   scene.add(particles(ctx.mobile ? 180 : 380, [22, 10, 14], 0x67e8f9, 0.05, 3));
 
-  // Huy chương halo phía sau các portal: vòng mỏng tinh tế, KHÔNG cắt ngang chữ Hero.
-  const bigRing = new THREE.Group();
+  // TRUNG TÂM TRỜI (thay vòng cũ): lõi chrome + vành xiên + hành tinh nhỏ bay quanh,
+  // lơ lửng phía trên các portal như thiên thể — vật thể đặc có chuyển động, không rối mắt.
   const chrome = new THREE.MeshStandardMaterial({ color: 0xd7e3f0, metalness: 1, roughness: 0.18, envMap: chromeEnv(), envMapIntensity: 1.1 });
-  // Chỉ vòng ĐỒNG TÂM phẳng nhìn thẳng — tuyệt đối không vòng nghiêng cắt ngang UI
-  const ring1 = new THREE.Mesh(new THREE.TorusGeometry(3.6, 0.07, 18, 128), chrome);
-  const ring2 = new THREE.Mesh(new THREE.TorusGeometry(4.4, 0.03, 14, 128),
-    new THREE.MeshStandardMaterial({ color: 0x9fd8ff, metalness: 0.9, roughness: 0.25, emissive: 0x1b4a63, envMap: chromeEnv(), envMapIntensity: 0.9 }));
-  const ring3 = new THREE.Mesh(new THREE.TorusGeometry(5.4, 0.014, 10, 160),
-    new THREE.MeshBasicMaterial({ color: 0x5ec8e8, transparent: true, opacity: 0.18 }));
-  bigRing.add(ring1, ring2, ring3);
-  bigRing.position.set(0, 3.2, -12.5);
-  scene.add(bigRing);
-  // Quầng sáng mềm sau vòng halo tạo chiều sâu
-  const haloGlow = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: glowTex(), color: 0x2b7ea6, transparent: true, opacity: 0.34,
+  const bigRing = new THREE.Group();
+  const coreSphere = new THREE.Mesh(new THREE.SphereGeometry(1.3, 48, 32),
+    new THREE.MeshStandardMaterial({ color: 0x9fb4cc, metalness: 0.95, roughness: 0.22, envMap: chromeEnv(), envMapIntensity: 1.2, emissive: 0x0a1a28 }));
+  const equator = new THREE.Mesh(new THREE.TorusGeometry(1.85, 0.045, 12, 96), chrome);
+  equator.rotation.x = 1.12;
+  bigRing.add(coreSphere, equator);
+  const orbiters = [];
+  [[2.45, 0.17, 0x9fd8ff], [2.95, 0.12, 0xe8eef7]].forEach(([r, s, col], idx) => {
+    const pivot = new THREE.Group();
+    pivot.rotation.set(0.9 + idx * 0.5, idx * 1.3, 0);
+    const orb = new THREE.Mesh(new THREE.SphereGeometry(s, 20, 14),
+      new THREE.MeshStandardMaterial({ color: col, metalness: 0.8, roughness: 0.3, envMap: chromeEnv(), emissive: new THREE.Color(col).multiplyScalar(0.25) }));
+    orb.position.x = r;
+    pivot.add(orb);
+    bigRing.add(pivot);
+    orbiters.push({ pivot, speed: idx ? -0.35 : 0.5 });
+  });
+  const coreGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: glowTex(), color: 0x2b7ea6, transparent: true, opacity: 0.3,
     depthWrite: false, blending: THREE.AdditiveBlending,
   }));
-  haloGlow.scale.set(19, 19, 1);
-  haloGlow.position.set(0, 3.2, -14);
-  scene.add(haloGlow);
+  coreGlow.scale.set(8.5, 8.5, 1);
+  coreGlow.position.z = -0.5;
+  bigRing.add(coreGlow);
+  bigRing.position.set(0, 6.4, -13);
+  scene.add(bigRing);
 
   // Kiến trúc đại sảnh: hàng cột/phiến chrome khổng lồ bao quanh + sàn phản chiếu tối
   const slabMat = new THREE.MeshStandardMaterial({ color: 0x39465a, metalness: 0.85, roughness: 0.38, envMap: chromeEnv(), envMapIntensity: 0.55 });
@@ -295,7 +304,10 @@ export function buildHub(ctx) {
     lookAt: new THREE.Vector3(0, 2.4, -3),
     update(t, dt) {
       if (!ctx.reducedMotion) {
-        bigRing.rotation.z = t * 0.03; ring2.rotation.y = Math.sin(t * 0.1) * 0.06; ring3.rotation.x = Math.sin(t * 0.12) * 0.03;
+        coreSphere.rotation.y = t * 0.12;
+        equator.rotation.z = t * 0.05;
+        orbiters.forEach((o) => { o.pivot.rotateZ(o.speed * dt); });
+        bigRing.position.y = 6.4 + Math.sin(t * 0.4) * 0.18;
         floaters.forEach((f, i) => {
           f.rotation.x += f.userData.spin.x * dt; f.rotation.y += f.userData.spin.y * dt;
           f.position.y = f.userData.baseY + Math.sin(t * 0.5 + i * 1.7) * 0.35;
