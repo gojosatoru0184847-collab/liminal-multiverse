@@ -76,6 +76,54 @@ function baseScene(bg, fogDensity) {
   return scene;
 }
 
+// Neo nhân vật trong thế giới: avatar thật cắt tròn thành sprite
+// + vòng orbit kim loại bao quanh — "đặt nhân vật trong không gian 3D".
+function addAvatarAnchor(scene, worldId, pos, size = 2.4) {
+  const member = MEMBERS.find((m) => m.worldId === worldId);
+  const w = WORLDS[worldId];
+  if (!member) return null;
+  const accent = new THREE.Color(w.accent);
+  const group = new THREE.Group();
+  group.position.copy(pos);
+  group.userData.baseY = pos.y;
+
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: glowTex(), color: accent, transparent: true, opacity: 0.32,
+    depthWrite: false, blending: THREE.AdditiveBlending,
+  }));
+  glow.scale.set(size * 1.5, size * 1.5, 1);
+  group.add(glow);
+
+  const ring1 = new THREE.Mesh(new THREE.TorusGeometry(size / 2 + 0.16, 0.035, 12, 72),
+    new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0.95 }));
+  const ring2 = new THREE.Mesh(new THREE.TorusGeometry(size / 2 + 0.38, 0.014, 8, 72),
+    new THREE.MeshBasicMaterial({ color: 0xe8eef7, transparent: true, opacity: 0.45 }));
+  ring2.rotation.x = 0.5;
+  group.add(ring1, ring2);
+  group.userData.rings = [ring1, ring2];
+
+  // Sprite avatar (cắt tròn bằng canvas, tự thu nhỏ xuống 512px cho GPU)
+  const mat = new THREE.SpriteMaterial({ transparent: true, opacity: 0.98, depthWrite: false });
+  const sprite = new THREE.Sprite(mat);
+  sprite.scale.set(size, size, 1);
+  group.add(sprite);
+  const img = new Image();
+  img.onload = () => {
+    const S = 512;
+    const c = document.createElement('canvas'); c.width = c.height = S;
+    const g = c.getContext('2d');
+    g.beginPath(); g.arc(S / 2, S / 2, S / 2, 0, Math.PI * 2); g.clip();
+    const side = Math.min(img.width, img.height);
+    g.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, S, S);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    mat.map = tex; mat.needsUpdate = true;
+  };
+  img.src = member.avatar;
+  scene.add(group);
+  return group;
+}
+
 // Canvas texture cho hành tinh (vân ngang + đốm) — Cosmic Void.
 function planetTexture(base, bands, spots) {
   const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
@@ -136,6 +184,23 @@ export function buildHub(ctx) {
   haloGlow.position.set(0, 3.2, -14);
   scene.add(haloGlow);
 
+  // Kiến trúc đại sảnh: hàng cột/phiến chrome khổng lồ bao quanh + sàn phản chiếu tối
+  const slabMat = new THREE.MeshStandardMaterial({ color: 0x39465a, metalness: 0.85, roughness: 0.38, envMap: chromeEnv(), envMapIntensity: 0.55 });
+  const slabDark = new THREE.MeshStandardMaterial({ color: 0x141b26, metalness: 0.6, roughness: 0.55, envMap: chromeEnv(), envMapIntensity: 0.35 });
+  for (let i = 0; i < 14; i++) {
+    const a = (i / 14) * Math.PI * 2 + 0.22;
+    const h = 9 + Math.sin(i * 1.7) * 3.5 + (i % 3);
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(rand(1.1, 2.2), h, rand(0.8, 1.6)), i % 3 ? slabMat : slabDark);
+    slab.position.set(Math.cos(a) * rand(16, 21), h / 2 - 3.4, -6 + Math.sin(a) * rand(13, 18));
+    slab.rotation.y = -a + rand(-0.15, 0.15);
+    slab.rotation.z = rand(-0.03, 0.03);
+    scene.add(slab);
+  }
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(34, 48),
+    new THREE.MeshStandardMaterial({ color: 0x0a0e16, metalness: 0.75, roughness: 0.32, envMap: chromeEnv(), envMapIntensity: 0.5 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -3.45;
+  scene.add(floor);
+
   // Khối hình học trôi xung quanh
   const floaters = [];
   for (let i = 0; i < (ctx.mobile ? 14 : 30); i++) {
@@ -161,7 +226,12 @@ export function buildHub(ctx) {
     // Vòng cung thu hẹp trên màn hình dọc để 5 portal vừa khung hình điện thoại
     const aspectNow = ctx.camera?.aspect || 1.6;
     const arcR = aspectNow < 0.8 ? 6.1 : aspectNow < 1.25 ? 8.4 : 10.2;
-    group.position.set(Math.sin(angle) * arcR, 2.1 + Math.cos(angle * 1.7) * 0.9, -2.8 - Math.abs(Math.sin(angle)) * 1.8);
+    // Phân tầng chiều sâu: cổng giữa lớn/gần nhất, hai bên lùi xa dần (không đều tăm tắp)
+    const depthZ = [-6.8, -4.4, -2.4, -4.4, -6.8][i];
+    const heightY = [1.5, 2.3, 2.9, 2.3, 1.5][i];
+    const portalScale = [0.84, 1, 1.13, 1, 0.84][i];
+    group.position.set(Math.sin(angle) * arcR, heightY, depthZ);
+    group.scale.setScalar(portalScale);
 
     const frameMat = new THREE.MeshStandardMaterial({ color: 0xcfe0f2, metalness: 1, roughness: 0.22, emissive: accent.clone().multiplyScalar(0.12), envMap: chromeEnv(), envMapIntensity: 1.0 });
     const frame = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.1, 18, 64), frameMat);
@@ -214,7 +284,7 @@ export function buildHub(ctx) {
     hit.userData = { memberId: member.id, worldId: member.worldId, group };
 
     group.add(frame, frame2, disc, avatar, shards, hit);
-    group.userData = { frameMat, discMat, frame2Mat: frame2.material, shards, hit, baseScale: 1 };
+    group.userData = { frameMat, discMat, frame2Mat: frame2.material, shards, hit, baseScale: portalScale };
     scene.add(group);
     portals.push(hit);
   });
@@ -237,7 +307,7 @@ export function buildHub(ctx) {
         const g = hit.userData.group, u = g.userData;
         u.shards.rotation.z = ctx.reducedMotion ? 0 : t * (0.35 + i * 0.05) * (i % 2 ? -1 : 1);
         if (!u.hovered) {
-          const s = g.scale.x + ((1 + Math.sin(t * 1.1 + i * 1.3) * 0.02) - g.scale.x) * Math.min(1, dt * 6);
+          const s = g.scale.x + ((u.baseScale * (1 + Math.sin(t * 1.1 + i * 1.3) * 0.02)) - g.scale.x) * Math.min(1, dt * 6);
           g.scale.setScalar(s);
           u.discMat.opacity = 0.14 + Math.sin(t * 1.4 + i) * 0.04;
         }
@@ -246,8 +316,8 @@ export function buildHub(ctx) {
     setHovered(hit, on) {
       const g = hit?.userData.group; if (!g) return;
       const u = g.userData; u.hovered = on;
-      if (on) { g.scale.setScalar(1.14); u.discMat.opacity = 0.42; u.frameMat.emissiveIntensity = 2.2; u.frame2Mat.opacity = 1; }
-      else { g.scale.setScalar(1); u.discMat.opacity = 0.16; u.frameMat.emissiveIntensity = 1; u.frame2Mat.opacity = 0.8; }
+      if (on) { g.scale.setScalar(u.baseScale * 1.14); u.discMat.opacity = 0.42; u.frameMat.emissiveIntensity = 2.2; u.frame2Mat.opacity = 1; }
+      else { g.scale.setScalar(u.baseScale); u.discMat.opacity = 0.16; u.frameMat.emissiveIntensity = 1; u.frame2Mat.opacity = 0.8; }
     },
     portalWorldPos(hit) {
       const v = new THREE.Vector3(); hit.userData.group.getWorldPosition(v); return v;
@@ -308,11 +378,14 @@ export function buildChromeWorld(ctx) {
     scene.add(s); shards.push(s);
   }
 
+  const anchor = addAvatarAnchor(scene, 'chrome', new THREE.Vector3(3.4, 2.7, -6), 2.4);
   return {
     scene, portals: [],
     cameraPos: new THREE.Vector3(0, 2.6, 13), lookAt: new THREE.Vector3(-1, 2.2, -6),
     update(t, dt) {
       if (ctx.reducedMotion) return;
+      if (anchor) { anchor.position.y = anchor.userData.baseY + Math.sin(t * 0.65) * 0.13; anchor.userData.rings.forEach((r) => r.lookAt(ctx.camera.position)); }
+      if (anchor) { anchor.position.y = anchor.userData.baseY + Math.sin(t * 0.65) * 0.13; anchor.userData.rings.forEach((r) => r.lookAt(ctx.camera.position)); }
       planet.rotation.y = t * 0.06;
       orbiters.forEach(o => { o.pivot.rotation.z = 0; o.pivot.rotateZ(o.speed * dt); });
       monos.forEach((m, i) => { m.rotation.y += m.userData.spin * dt; m.position.y = m.userData.baseY + Math.sin(t * 0.4 + i) * 0.18; });
@@ -386,11 +459,14 @@ export function buildCosmicWorld(ctx) {
     new THREE.Vector3(8, 8.5, -16), new THREE.Vector3(20, 4, -12),
   ]);
 
+  const anchor = addAvatarAnchor(scene, 'cosmic', new THREE.Vector3(-3.6, 3.1, -9), 2.5);
   return {
     scene, portals: [],
     cameraPos: new THREE.Vector3(0, 2.8, 13), lookAt: new THREE.Vector3(0, 3, -8),
     update(t, dt) {
       if (ctx.reducedMotion) return;
+      if (anchor) { anchor.position.y = anchor.userData.baseY + Math.sin(t * 0.65) * 0.13; anchor.userData.rings.forEach((r) => r.lookAt(ctx.camera.position)); }
+      if (anchor) { anchor.position.y = anchor.userData.baseY + Math.sin(t * 0.65) * 0.13; anchor.userData.rings.forEach((r) => r.lookAt(ctx.camera.position)); }
       planet.rotation.y = t * 0.09; moon.rotation.y = t * 0.05;
       pRing.rotation.z = t * 0.04;
       nebulae.forEach(n => {
@@ -480,12 +556,14 @@ export function buildAbandonedWorld(ctx) {
   }
   scene.add(particles(ctx.mobile ? 600 : 1200, [9, 6, 26], 0xc9b78a, 0.045, 3));
 
+  const anchor = addAvatarAnchor(scene, 'abandoned', new THREE.Vector3(-2.6, 3.4, -26), 3.4);
   return {
     scene, portals: [],
     cameraPos: new THREE.Vector3(0, 2.2, 10), lookAt: new THREE.Vector3(0, 2.6, -20),
     update(t, dt) {
       if (ctx.reducedMotion) return;
       // Đèn hổ phách nhấp nháy như điện chập chờn
+      if (anchor) { anchor.position.y = anchor.userData.baseY + Math.sin(t * 0.65) * 0.13; anchor.userData.rings.forEach((r) => r.lookAt(ctx.camera.position)); }
       const flicker = Math.sin(t * 13) * Math.sin(t * 2.7) > 0.86 ? 0.25 : 1;
       amber.intensity = (80 + Math.sin(t * 0.9) * 15) * flicker;
       slit.material.opacity = 0.75 + Math.sin(t * 1.3) * 0.2;
@@ -573,11 +651,13 @@ export function buildDreamWorld(ctx) {
   }
   swirl.position.set(2, 0, -7); scene.add(swirl);
 
+  const anchor = addAvatarAnchor(scene, 'dream', new THREE.Vector3(3.6, 3.1, -8), 2.4);
   return {
     scene, portals: [],
     cameraPos: new THREE.Vector3(0, 2.6, 12.5), lookAt: new THREE.Vector3(0, 2.8, -8),
     update(t, dt) {
       if (ctx.reducedMotion) return;
+      if (anchor) { anchor.position.y = anchor.userData.baseY + Math.sin(t * 0.65) * 0.13; anchor.userData.rings.forEach((r) => r.lookAt(ctx.camera.position)); }
       const pulse = 1 + Math.sin(t * 0.9) * 0.07;
       knot.scale.setScalar(pulse); knotWire.scale.setScalar(pulse);
       knot.rotation.x = t * 0.22; knot.rotation.y = t * 0.3;
@@ -692,11 +772,13 @@ export function buildNeonWorld(ctx) {
   gateRing2.rotation.x = 0.5;
   gate.add(gateRing, gateRing2); gate.position.set(0, 3.5, -42); scene.add(gate);
 
+  const anchor = addAvatarAnchor(scene, 'neon', new THREE.Vector3(0, 4.6, -20), 2.8);
   return {
     scene, portals: [],
     cameraPos: new THREE.Vector3(0, 2.2, 11), lookAt: new THREE.Vector3(0, 2.6, -20),
     update(t, dt) {
       if (ctx.reducedMotion) return;
+      if (anchor) { anchor.position.y = anchor.userData.baseY + Math.sin(t * 0.65) * 0.13; anchor.userData.rings.forEach((r) => r.lookAt(ctx.camera.position)); }
       streams.forEach(s => {
         s.position.z += s.userData.speed * dt;
         if (s.position.z > 10) s.position.z = -54;

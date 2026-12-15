@@ -1,6 +1,7 @@
 // ============================================================
-// app.js — Điều phối trải nghiệm: render giao diện từ dữ liệu,
-// intro, navigation, vào/ra từng thế giới, audio, fallback.
+// app.js (2.0) — Điều phối trải nghiệm không gian:
+// cổng vào, nhãn portal neo 3D, chỉ mục thành viên,
+// profile xuất hiện trong thế giới khi tiến gần nhân vật.
 // ============================================================
 import { MEMBERS, WORLDS, PROJECTS, TEAM } from './data/members.js';
 import { Engine, prefersReducedMotion, isMobile } from './engine/engine.js';
@@ -20,159 +21,135 @@ let engine = null;
 let currentMember = null;
 let transitioning = false;
 let lastClient = { x: innerWidth / 2, y: innerHeight / 2 };
+const labelEls = new Map();
 
 const memberById = (id) => MEMBERS.find((m) => m.id === id);
 const worldOf = (m) => WORLDS[m.worldId];
 
-// ---------- Render: Portal cards (Hub) ----------
-function renderPortalCards() {
-  $('#portal-grid').innerHTML = MEMBERS.map((m) => {
+// ---------- Nhãn portal neo trong không gian 3D ----------
+function renderPortalLabels() {
+  $('#portal-labels').innerHTML = MEMBERS.map((m) => {
     const w = worldOf(m);
     return `
-    <button class="portal-card" type="button" style="--c:${w.accent}" data-enter="${m.id}"
-      aria-label="Bước vào ${esc(w.name)} của ${esc(m.displayName)}">
-      <span class="pc-ring" aria-hidden="true"></span>
-      <span class="pc-index">WORLD ${w.index}</span>
-      <img class="pc-avatar" src="${esc(m.avatar)}" alt="Avatar ${esc(m.displayName)}" loading="lazy">
-      <span class="pc-name" style="display:block">${esc(m.displayName)}</span>
-      <span class="pc-world" style="display:block">${esc(w.name)}</span>
-      <span class="pc-enter">Enter World <span class="arr">→</span></span>
+    <button class="portal-label" type="button" style="--c:${w.accent}" data-label="${m.id}"
+      aria-label="Bước qua cổng vào ${esc(w.name)} của ${esc(m.displayName)}">
+      <span class="pl-dot"></span>
+      <span class="pl-name">${esc(m.displayName)}</span>
+      <span class="pl-world">World ${w.index}</span>
     </button>`;
   }).join('');
+  $$('.portal-label').forEach((el) => labelEls.set(el.dataset.label, el));
 }
 
-// ---------- Render: Member list ----------
+function onPortalsFrame(items) {
+  items.forEach((it) => {
+    const el = labelEls.get(it.memberId);
+    if (!el) return;
+    if (!it.visible) { el.style.opacity = '0'; el.style.pointerEvents = 'none'; return; }
+    el.style.opacity = String(it.opacity ?? 1);
+    el.style.pointerEvents = 'auto';
+    el.style.transform = `translate(${it.x}px, ${it.y}px) translate(-50%, -50%) scale(${it.scale ?? 1})`;
+  });
+}
+
+// ---------- Chỉ mục thành viên (editorial, không card) ----------
 function renderMembers() {
   $('#member-list').innerHTML = MEMBERS.map((m, i) => {
     const w = worldOf(m);
     const zalo = m.socialLinks[0];
     return `
-    <div class="member-row reveal" style="--c:${w.accent}">
-      <span class="mr-index">${String(i + 1).padStart(2, '0')}</span>
-      <img class="mr-avatar" src="${esc(m.avatar)}" alt="Avatar ${esc(m.displayName)}" loading="lazy">
-      <div class="mr-info">
-        <div class="mr-name">${esc(m.displayName)}</div>
-        <div class="mr-world">World ${w.index} — ${esc(w.name)}${m.role ? ' · ' + esc(m.role) : ''}</div>
+    <div class="index-row reveal" style="--c:${w.accent}">
+      <span class="ir-num">${String(i + 1).padStart(2, '0')}</span>
+      <div class="ir-info">
+        <div class="ir-name">${esc(m.displayName)}</div>
+        <div class="ir-world">World ${w.index} — ${esc(w.name)}${m.role ? ' · ' + esc(m.role) : ''}</div>
       </div>
-      <div class="mr-actions">
-        <button class="chip-btn solid" type="button" data-enter="${m.id}">Enter World</button>
-        ${zalo ? `<a class="chip-btn" href="${esc(zalo.url)}" target="_blank" rel="noopener noreferrer">Zalo ↗</a>` : ''}
+      <img class="ir-avatar" src="${esc(m.avatar)}" alt="Avatar ${esc(m.displayName)}" loading="lazy">
+      <div class="ir-actions">
+        <button class="ir-link" type="button" data-enter="${m.id}">Bước vào ↗</button>
+        ${zalo ? `<a class="ir-link sub" href="${esc(zalo.url)}" target="_blank" rel="noopener noreferrer">Zalo</a>` : ''}
       </div>
     </div>`;
   }).join('');
 }
 
-// ---------- Render: Projects (chỉ dự án thật) ----------
+// ---------- Projects: chỉ dự án thật nếu có ----------
 function renderProjects() {
   const area = $('#project-area');
   if (!PROJECTS.length) {
     area.innerHTML = `
-      <div class="empty-state reveal">
-        <div class="es-icon" aria-hidden="true">◎</div>
-        <h3 style="font-family:var(--font-display);letter-spacing:.06em">Chưa có dự án công khai</h3>
-        <p>Phần triển lãm này sẽ hiển thị các dự án thật của Liminal Team khi có dữ liệu.
-        Hiện tại, hãy khám phá các thế giới thành viên hoặc kết nối trực tiếp qua Zalo ở mục Contact.</p>
+      <div class="projects-empty reveal">
+        <div class="pe-big">Chưa có triển lãm<br>công khai.</div>
+        <p>Khi Liminal Team có dự án chính thức, chúng sẽ xuất hiện tại đây như một phòng trưng bày
+        trong đa vũ trụ — không bịa đặt hạng mục. Hiện tại, hãy khám phá năm thế giới thành viên
+        hoặc kết nối trực tiếp qua mục Liên hệ.</p>
       </div>`;
     return;
   }
-  area.innerHTML = `<div class="portal-grid">${PROJECTS.map((p) => `
-    <a class="portal-card" href="${esc(p.url || '#')}" target="_blank" rel="noopener noreferrer" style="--c:#9fd8ff;text-decoration:none">
-      ${p.image ? `<img class="pc-avatar" src="${esc(p.image)}" alt="${esc(p.name)}">` : ''}
-      <span class="pc-name" style="display:block">${esc(p.name)}</span>
-      <span class="pc-world" style="display:block">${esc((p.tech || []).join(' · '))}</span>
-      <span class="pc-enter">View Project <span class="arr">→</span></span>
+  area.innerHTML = `<div class="project-list">${PROJECTS.map((p) => `
+    <a class="project-row" href="${esc(p.url || '#')}" target="_blank" rel="noopener noreferrer">
+      <span class="pr-name">${esc(p.name)}</span>
+      <span class="pr-tech">${esc((p.tech || []).join(' · '))} ↗</span>
     </a>`).join('')}</div>`;
 }
 
-// ---------- Render: Contact ----------
+// ---------- Contact: hàng editorial, ẩn số điện thoại ----------
 function renderContacts() {
   $('#contact-grid').innerHTML = MEMBERS.map((m) => {
     const zalo = m.socialLinks[0];
     if (!zalo) return '';
     const w = worldOf(m);
     return `
-    <a class="contact-link" href="${esc(zalo.url)}" target="_blank" rel="noopener noreferrer"
+    <a class="contact-row" href="${esc(zalo.url)}" target="_blank" rel="noopener noreferrer"
        aria-label="Kết nối Zalo với ${esc(m.displayName)}">
-      <img src="${esc(m.avatar)}" alt="Avatar ${esc(m.displayName)}" loading="lazy">
-      <span><span class="cl-name" style="display:block">${esc(m.displayName)}</span>
-      <span class="cl-sub">World ${w.index} · ${esc(w.name)}</span></span>
-      <img class="cl-zalo" src="zl.png" alt="" aria-hidden="true">
+      <img class="avatar" src="${esc(m.avatar)}" alt="Avatar ${esc(m.displayName)}" loading="lazy">
+      <span><span class="cr-name">${esc(m.displayName)}</span>
+      <span class="cr-world">World ${w.index} · ${esc(w.name)}</span></span>
+      <img class="cr-zalo" src="zl.png" alt="" aria-hidden="true">
     </a>`;
   }).join('');
 }
 
-// ---------- Render: Profile trong thế giới ----------
-function renderProfile(m) {
+// ---------- Khối profile TRONG thế giới (neo góc, xuất hiện khi tiến gần) ----------
+function renderWorldBlock(m) {
   const w = worldOf(m);
-  const anim = (i) => `class="pp-anim" style="animation-delay:${0.08 + i * 0.09}s"`;
+  const anim = (i) => `class="wv-anim" style="animation-delay:${0.45 + i * 0.13}s"`;
   const parts = [];
+  parts.push(`<img class="wv-dom-avatar" src="${esc(m.avatar)}" alt="Avatar ${esc(m.displayName)}">`);
   parts.push(`
     <div ${anim(0)}>
-      <div class="pp-world">World ${w.index} — ${esc(w.name)}</div>
-      <div class="pp-avatar-wrap">
-        <div class="pp-avatar-ring"></div>
-        <img class="pp-avatar" src="${esc(m.avatar)}" alt="Chân dung holographic của ${esc(m.displayName)}">
-      </div>
-      <h2 class="pp-name">${esc(m.displayName)}</h2>
-      <div class="pp-role">${esc(m.role || 'Member · Liminal Team')}</div>
+      <div class="wv-kicker">World ${w.index} — ${esc(w.name)}</div>
+      <h2 class="wv-name">${esc(m.displayName)}</h2>
+      <div class="wv-role">${esc(m.role || 'Member · Liminal Team')}</div>
     </div>`);
-
-  if (m.description) parts.push(`<p class="pp-desc" ${anim(1)}>${esc(m.description)}</p>`);
-
-  parts.push(`
-    <div class="pp-sec" ${anim(2)}>
-      <div class="pp-sec-title">About this world</div>
-      <p class="pp-world-desc">${esc(w.description)}</p>
-    </div>`);
-
+  parts.push(`<p class="wv-world-desc" ${anim(1)}>${esc(w.description)}</p>`);
+  if (m.description) parts.push(`<p class="wv-desc" ${anim(2)}>${esc(m.description)}</p>`);
   if (m.skills?.length) {
-    parts.push(`
-      <div class="pp-sec" ${anim(3)}>
-        <div class="pp-sec-title">Skills</div>
-        <div class="skill-chips">${m.skills.map((s) => `<span class="skill-chip">${esc(s)}</span>`).join('')}</div>
-      </div>`);
+    parts.push(`<div class="wv-skills" ${anim(3)}>${m.skills.map((s) => `<span class="wv-skill">${esc(s)}</span>`).join('')}</div>`);
   }
-
   if (m.projects?.length) {
-    parts.push(`
-      <div class="pp-sec" ${anim(4)}>
-        <div class="pp-sec-title">Projects</div>
-        ${m.projects.map((p) => `
-          <div class="pp-project"><a href="${esc(p.url || '#')}" target="_blank" rel="noopener noreferrer">
-            <span><strong>${esc(p.name)}</strong>${p.description ? `<small>${esc(p.description)}</small>` : ''}</span><span>↗</span>
-          </a></div>`).join('')}
-      </div>`);
+    parts.push(`<div class="wv-links" ${anim(4)}>${m.projects.map((p) => `
+      <a class="wv-link" href="${esc(p.url || '#')}" target="_blank" rel="noopener noreferrer">${esc(p.name)} <span class="wl-hint">↗</span></a>`).join('')}</div>`);
   }
-
   if (m.socialLinks?.length) {
-    parts.push(`
-      <div class="pp-sec" ${anim(5)}>
-        <div class="pp-sec-title">Connect</div>
-        <div class="pp-social">
-          ${m.socialLinks.map((s) => `
-            <a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(s.label)} của ${esc(m.displayName)}">
-              <img class="ps-ico" src="zl.png" alt="" aria-hidden="true">
-              <span class="ps-label">${esc(s.label)}</span>
-              <span class="ps-url">Nhấn để kết nối ↗</span>
-            </a>`).join('')}
-        </div>
-      </div>`);
+    parts.push(`<div class="wv-links" ${anim(5)}>${m.socialLinks.map((s) => `
+      <a class="wv-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(s.label)} của ${esc(m.displayName)}">
+        <img src="zl.png" alt="" aria-hidden="true">${esc(s.label)} <span class="wl-hint">Nhấn để kết nối ↗</span>
+      </a>`).join('')}</div>`);
   }
-
-  parts.push(`<div class="pp-sec" ${anim(6)}><div class="pp-world-desc" style="border:none;padding:0;color:var(--ink3);font-size:.78rem">${esc(TEAM.copyright)} · Liminal Multiverse</div></div>`);
-  $('#profile-panel').innerHTML = parts.join('');
+  parts.push(`<div ${anim(6)} style="margin-top:18px;font-size:.72rem;font-weight:600;letter-spacing:.14em;color:var(--ink3)">${esc(TEAM.copyright)} · Liminal Multiverse</div>`);
+  $('#wv-block').innerHTML = parts.join('');
   $('#wv-watermark').textContent = w.name;
-  $('#profile-panel').scrollTop = 0;
 }
 
 function setAccent(m) {
   const w = m ? worldOf(m) : null;
-  document.documentElement.style.setProperty('--acc', w ? w.accent : '#9fd8ff');
+  document.documentElement.style.setProperty('--acc', w ? w.accent : '#67e8f9');
   document.documentElement.style.setProperty('--acc2', w ? w.accent2 : '#e8eef7');
 }
 
 // ---------- Vào / ra thế giới ----------
-function flash(on) { $('#flash').classList.toggle('on', on); }
+const flash = (on) => $('#flash').classList.toggle('on', on);
 
 function enterWorld(memberId, { viaPortalHit = null } = {}) {
   const m = memberById(memberId);
@@ -185,7 +162,7 @@ function enterWorld(memberId, { viaPortalHit = null } = {}) {
       engine?.loadWorld(m.worldId);
       currentMember = m;
       setAccent(m);
-      renderProfile(m);
+      renderWorldBlock(m);
       document.body.classList.add('in-world');
       document.body.classList.remove('menu-open');
       if (audio.enabled) audio.retune(AUDIO_ROOTS[m.worldId] || 110);
@@ -194,15 +171,11 @@ function enterWorld(memberId, { viaPortalHit = null } = {}) {
       transitioning = false;
     }, reduced ? 30 : 420);
   };
-
   if (viaPortalHit && engine?.available && !reduced) {
-    // Camera tiến về phía portal như đi xuyên cổng
     const p = engine.portalPos(viaPortalHit);
     const target = p.clone(); target.z += 1.6; target.y = p.y;
     engine.flyTo(target, p, 1.05, doLoad);
-  } else {
-    doLoad();
-  }
+  } else doLoad();
 }
 
 function exitWorld() {
@@ -213,7 +186,6 @@ function exitWorld() {
   setTimeout(() => {
     const backMember = currentMember;
     engine?.loadWorld('hub');
-    // Đặt camera ngay trước portal vừa rời, rồi lùi về vị trí Hub mặc định
     const hit = engine?.current?.portals?.find((h) => h.userData.memberId === backMember.id);
     currentMember = null;
     setAccent(null);
@@ -226,10 +198,7 @@ function exitWorld() {
       engine.camera.lookAt(p);
       flash(false);
       engine.flyTo(engine.current.cameraPos, engine.current.lookAt, 1.5, () => { transitioning = false; });
-    } else {
-      flash(false);
-      transitioning = false;
-    }
+    } else { flash(false); transitioning = false; }
   }, reduced ? 30 : 420);
 }
 
@@ -244,7 +213,7 @@ function stepWorld(dir) {
     engine?.loadWorld(next.worldId);
     currentMember = next;
     setAccent(next);
-    renderProfile(next);
+    renderWorldBlock(next);
     if (audio.enabled) audio.retune(AUDIO_ROOTS[next.worldId] || 110);
     history.replaceState(null, '', `#world/${next.id}`);
     flash(false);
@@ -257,12 +226,12 @@ function initEngine() {
   engine = new Engine($('#gl'), {
     onFallback: () => {
       document.body.classList.add('webgl-failed');
-      const note = $('#hub-note-text');
-      if (note) note.textContent = 'Thiết bị chưa hỗ trợ WebGL — hãy chọn một thế giới trong danh sách bên dưới';
+      labelEls.forEach((el) => { el.style.opacity = '0'; el.style.pointerEvents = 'none'; });
     },
+    onRestored: () => document.body.classList.remove('webgl-failed'),
     onHoverPortal: (hit) => showTooltip(hit),
     onClickPortal: (hit) => enterWorld(hit.userData.memberId, { viaPortalHit: hit }),
-    onRestored: () => document.body.classList.remove('webgl-failed'),
+    onPortalsFrame: (items) => onPortalsFrame(items),
   });
   if (engine.available) engine.loadWorld('hub');
   window.__liminalEngine = engine; // debug/QA hook
@@ -270,20 +239,18 @@ function initEngine() {
 
 const tooltip = $('#portal-tooltip');
 function showTooltip(hit) {
-  if (!hit || document.body.classList.contains('in-world')) { tooltip.classList.remove('show'); return; }
+  if (!hit || document.body.classList.contains('in-world') || document.body.classList.contains('webgl-failed')) { tooltip.classList.remove('show'); return; }
   const m = memberById(hit.userData.memberId);
   if (!m) return;
   $('#tt-name').textContent = m.displayName;
-  $('#tt-world').textContent = 'World ' + worldOf(m).index + ' — ' + worldOf(m).name + ' · Enter →';
+  $('#tt-world').textContent = 'World ' + worldOf(m).index + ' — ' + worldOf(m).name + ' · Bước vào →';
   tooltip.style.left = lastClient.x + 'px';
   tooltip.style.top = lastClient.y + 'px';
   tooltip.classList.add('show');
 }
 addEventListener('pointermove', (e) => {
   lastClient = { x: e.clientX, y: e.clientY };
-  if (tooltip.classList.contains('show')) {
-    tooltip.style.left = e.clientX + 'px'; tooltip.style.top = e.clientY + 'px';
-  }
+  if (tooltip.classList.contains('show')) { tooltip.style.left = e.clientX + 'px'; tooltip.style.top = e.clientY + 'px'; }
 }, { passive: true });
 
 // ---------- Intro ----------
@@ -295,32 +262,22 @@ function finishIntro() {
   revealHero();
   checkHashWorld();
 }
-
 function revealHero() {
-  const els = $$('.reveal-hero');
   if (!gsap || reduced) return;
-  gsap.fromTo(els, { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: 1, stagger: 0.12, ease: 'power3.out', delay: 0.15 });
+  gsap.fromTo('.reveal-hero', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 1, stagger: 0.12, ease: 'power3.out', delay: 0.15 });
 }
-
 function runIntro() {
   const titleEl = $('#intro-title');
-  'LIMINAL MULTIVERSE'.split('').forEach((ch) => {
-    const s = document.createElement('span');
-    s.textContent = ch === ' ' ? '\u00A0' : ch;
-    titleEl.appendChild(s);
-  });
+  'LIMINAL'.split('').forEach((ch) => { const s = document.createElement('span'); s.textContent = ch; titleEl.appendChild(s); });
   let visited = false;
   try { visited = sessionStorage.getItem('liminal-visited') === '1'; } catch {}
-  if (visited || reduced) { finishIntro(); return; }
-  if (!gsap) { finishIntro(); return; }
-  const tl = gsap.timeline();
-  tl.to('#intro-title span', { opacity: 1, y: 0, duration: 0.7, stagger: 0.045, ease: 'power3.out' })
-    .to('#intro-fill', { width: '100%', duration: 1.5, ease: 'power2.inOut' }, '-=0.5')
+  if (visited || reduced || !gsap) { finishIntro(); return; }
+  gsap.timeline()
+    .to('#intro-title span', { opacity: 1, y: 0, duration: 0.7, stagger: 0.07, ease: 'power3.out' })
+    .to('#intro-fill', { width: '100%', duration: 1.3, ease: 'power2.inOut' }, '-=0.45')
     .add(finishIntro, '+=0.15');
 }
 $('#intro-skip').addEventListener('click', finishIntro);
-
-// Deep-link: #world/<id>
 function checkHashWorld() {
   const match = location.hash.match(/^#world\/(.+)$/);
   if (match && memberById(match[1])) enterWorld(match[1]);
@@ -331,17 +288,14 @@ function initNav() {
   const nav = $('#nav');
   addEventListener('scroll', () => {
     nav.classList.toggle('scrolled', scrollY > 40);
+    document.body.classList.toggle('past-hub', scrollY > innerHeight * 1.45);
+    // Nhãn portal chỉ hiện khi đang tiến vào vùng Hub (không đè lên Hero lúc đầu)
+    document.body.classList.toggle('show-labels', scrollY > innerHeight * 0.32);
     if (engine?.available && !document.body.classList.contains('in-world')) {
       engine.scrollDrift = Math.min(1, scrollY / (innerHeight * 1.1));
     }
   }, { passive: true });
-
-  $('#burger').addEventListener('click', () => {
-    document.body.classList.toggle('menu-open');
-    audio.blip();
-  });
-
-  // Smooth anchor + đóng menu mobile
+  $('#burger').addEventListener('click', () => { document.body.classList.toggle('menu-open'); audio.blip(); });
   $$('a[href^="#"]').forEach((a) => {
     a.addEventListener('click', (e) => {
       const id = a.getAttribute('href');
@@ -353,26 +307,15 @@ function initNav() {
       if (document.body.classList.contains('in-world')) {
         exitWorld();
         setTimeout(() => target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }), reduced ? 50 : 1300);
-      } else {
-        target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
-      }
+      } else target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
       history.replaceState(null, '', id);
     });
   });
-
-  // Active section
   const links = $$('.nav-links a[data-nav]');
   const io = new IntersectionObserver((entries) => {
-    entries.forEach((en) => {
-      if (en.isIntersecting) {
-        links.forEach((l) => l.classList.toggle('active', l.dataset.nav === en.target.id));
-      }
-    });
+    entries.forEach((en) => { if (en.isIntersecting) links.forEach((l) => l.classList.toggle('active', l.dataset.nav === en.target.id)); });
   }, { rootMargin: '-38% 0px -52% 0px' });
-  ['home', 'multiverse', 'members', 'projects', 'about', 'contact'].forEach((id) => {
-    const el = document.getElementById(id);
-    if (el) io.observe(el);
-  });
+  ['home', 'multiverse', 'members', 'projects', 'about', 'contact'].forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el); });
 }
 
 // ---------- Reveal on scroll ----------
@@ -380,22 +323,18 @@ function initReveal() {
   const targets = $$('.reveal');
   if (!gsap || reduced) { targets.forEach((el) => { el.style.opacity = 1; el.style.transform = 'none'; }); return; }
   const io = new IntersectionObserver((entries) => {
-    entries.forEach((en) => {
-      if (!en.isIntersecting) return;
-      gsap.to(en.target, { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out' });
-      io.unobserve(en.target);
-    });
+    entries.forEach((en) => { if (!en.isIntersecting) return; gsap.to(en.target, { opacity: 1, y: 0, duration: 0.95, ease: 'power3.out' }); io.unobserve(en.target); });
   }, { threshold: 0.12 });
   targets.forEach((el) => io.observe(el));
 }
 
-// ---------- Magnetic buttons (desktop) ----------
+// ---------- Magnetic (desktop) ----------
 function initMagnetic() {
   if (!gsap || reduced || isMobile()) return;
   $$('.magnetic').forEach((el) => {
     el.addEventListener('pointermove', (e) => {
       const r = el.getBoundingClientRect();
-      gsap.to(el, { x: (e.clientX - r.left - r.width / 2) * 0.18, y: (e.clientY - r.top - r.height / 2) * 0.28, duration: 0.4, ease: 'power3.out' });
+      gsap.to(el, { x: (e.clientX - r.left - r.width / 2) * 0.16, y: (e.clientY - r.top - r.height / 2) * 0.26, duration: 0.4, ease: 'power3.out' });
     });
     el.addEventListener('pointerleave', () => gsap.to(el, { x: 0, y: 0, duration: 0.6, ease: 'elastic.out(1,0.45)' }));
   });
@@ -418,7 +357,13 @@ function initAudio() {
 function initEvents() {
   document.addEventListener('click', (e) => {
     const enter = e.target.closest('[data-enter]');
-    if (enter) { audio.blip(); enterWorld(enter.dataset.enter); }
+    if (enter) { audio.blip(); enterWorld(enter.dataset.enter); return; }
+    const label = e.target.closest('[data-label]');
+    if (label) {
+      audio.blip();
+      const hit = engine?.current?.portals?.find((h) => h.userData.memberId === label.dataset.label);
+      enterWorld(label.dataset.label, { viaPortalHit: hit || null });
+    }
   });
   $('#wv-back').addEventListener('click', () => { audio.blip(); exitWorld(); });
   $('#wv-prev').addEventListener('click', () => stepWorld(-1));
@@ -432,7 +377,7 @@ function initEvents() {
 }
 
 // ---------- Boot ----------
-renderPortalCards();
+renderPortalLabels();
 renderMembers();
 renderProjects();
 renderContacts();

@@ -12,11 +12,13 @@ export const prefersReducedMotion = () =>
   matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export class Engine {
-  constructor(canvas, { onHoverPortal, onClickPortal, onFallback, onRestored } = {}) {
+  constructor(canvas, { onHoverPortal, onClickPortal, onFallback, onRestored, onPortalsFrame } = {}) {
     this.canvas = canvas;
     this.onHoverPortal = onHoverPortal;
     this.onClickPortal = onClickPortal;
     this.onRestored = onRestored;
+    this.onPortalsFrame = onPortalsFrame;
+    this._projV = new THREE.Vector3();
     // Nếu GPU/context mất (thiết bị yếu, đổi tab lâu...): hiện nền dự phòng
     // CSS thay vì canvas trắng. Context khôi phục thì tự chạy lại.
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); onFallback?.(new Error('WebGL context lost')); });
@@ -169,6 +171,28 @@ export class Engine {
       this.camera.position.y += (base.y + py + this.scrollDrift * -1.2 - this.camera.position.y) * Math.min(1, dt * 2.2);
       this.camera.position.z += (base.z - this.scrollDrift * 3.5 - this.camera.position.z) * Math.min(1, dt * 2.2);
       this.camera.lookAt(this.current.lookAt.x + this.pointerTarget.x * 0.8, this.current.lookAt.y, -3);
+    }
+
+    // Chiếu vị trí portal (Hub) ra tọa độ màn hình cho nhãn HTML neo không gian
+    if (this.currentKey === 'hub' && this.onPortalsFrame && this.current.portals?.length) {
+      const items = this.current.portals.map((hit) => {
+        const g = hit.userData.group;
+        g.getWorldPosition(this._projV);
+        const dist = this.camera.position.distanceTo(this._projV);
+        const v = this._projV.clone().project(this.camera);
+        const x = (v.x * 0.5 + 0.5) * innerWidth;
+        const yCenter = (-v.y * 0.5 + 0.5) * innerHeight;
+        // Nhãn nằm NGAY DƯỚI cổng (không che avatar trong portal)
+        const rPx = (2.0 * g.scale.x * (innerHeight * 0.5)) / (dist * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)));
+        const y = yCenter + rPx + 26;
+        return {
+          memberId: hit.userData.memberId, x, y, dist,
+          visible: v.z < 1 && x > -60 && x < innerWidth + 60 && y > -40 && y < innerHeight + 40,
+          scale: THREE.MathUtils.clamp(17 / dist, 0.72, 1.12),
+          opacity: this.camTweening ? 0 : 1,
+        };
+      });
+      this.onPortalsFrame(items);
     }
 
     this.renderer.render(this.current.scene, this.camera);
