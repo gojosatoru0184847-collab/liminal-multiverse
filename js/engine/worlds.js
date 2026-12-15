@@ -114,18 +114,27 @@ export function buildHub(ctx) {
   scene.add(particles(ctx.mobile ? 700 : 1500, [34, 18, 26], 0xbdd7f2, 0.07, 4));
   scene.add(particles(ctx.mobile ? 180 : 380, [22, 10, 14], 0x67e8f9, 0.05, 3));
 
-  // Vòng trung tâm khổng lồ sau các portal
+  // Huy chương halo phía sau các portal: vòng mỏng tinh tế, KHÔNG cắt ngang chữ Hero.
   const bigRing = new THREE.Group();
   const chrome = new THREE.MeshStandardMaterial({ color: 0xd7e3f0, metalness: 1, roughness: 0.18, envMap: chromeEnv(), envMapIntensity: 1.1 });
-  const ring1 = new THREE.Mesh(new THREE.TorusGeometry(6.2, 0.16, 20, 140), chrome);
-  const ring2 = new THREE.Mesh(new THREE.TorusGeometry(5.2, 0.07, 16, 120),
+  const ring1 = new THREE.Mesh(new THREE.TorusGeometry(4.1, 0.09, 18, 128), chrome);
+  const ring2 = new THREE.Mesh(new THREE.TorusGeometry(5.1, 0.04, 14, 128),
     new THREE.MeshStandardMaterial({ color: 0x9fd8ff, metalness: 0.9, roughness: 0.25, emissive: 0x1b4a63, envMap: chromeEnv(), envMapIntensity: 0.9 }));
-  ring2.rotation.x = 1.1;
-  const ring3 = new THREE.Mesh(new THREE.TorusGeometry(7.1, 0.04, 12, 140),
-    new THREE.MeshBasicMaterial({ color: 0x5ec8e8, transparent: true, opacity: 0.55 }));
+  ring2.rotation.x = 0.32;
+  const ring3 = new THREE.Mesh(new THREE.TorusGeometry(6.4, 0.018, 10, 160),
+    new THREE.MeshBasicMaterial({ color: 0x5ec8e8, transparent: true, opacity: 0.32 }));
+  ring3.rotation.x = -0.14;
   bigRing.add(ring1, ring2, ring3);
-  bigRing.position.set(0, 3.4, -11);
+  bigRing.position.set(0, 3.2, -12.5);
   scene.add(bigRing);
+  // Quầng sáng mềm sau vòng halo tạo chiều sâu
+  const haloGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: glowTex(), color: 0x2b7ea6, transparent: true, opacity: 0.34,
+    depthWrite: false, blending: THREE.AdditiveBlending,
+  }));
+  haloGlow.scale.set(19, 19, 1);
+  haloGlow.position.set(0, 3.2, -14);
+  scene.add(haloGlow);
 
   // Khối hình học trôi xung quanh
   const floaters = [];
@@ -149,7 +158,10 @@ export function buildHub(ctx) {
     const accent = new THREE.Color(w.accent);
     const group = new THREE.Group();
     const angle = THREE.MathUtils.degToRad(-52 + i * 26);
-    group.position.set(Math.sin(angle) * 10.2, 2.1 + Math.cos(angle * 1.7) * 0.9, -2.8 - Math.abs(Math.sin(angle)) * 1.8);
+    // Vòng cung thu hẹp trên màn hình dọc để 5 portal vừa khung hình điện thoại
+    const aspectNow = ctx.camera?.aspect || 1.6;
+    const arcR = aspectNow < 0.8 ? 6.1 : aspectNow < 1.25 ? 8.4 : 10.2;
+    group.position.set(Math.sin(angle) * arcR, 2.1 + Math.cos(angle * 1.7) * 0.9, -2.8 - Math.abs(Math.sin(angle)) * 1.8);
 
     const frameMat = new THREE.MeshStandardMaterial({ color: 0xcfe0f2, metalness: 1, roughness: 0.22, emissive: accent.clone().multiplyScalar(0.12), envMap: chromeEnv(), envMapIntensity: 1.0 });
     const frame = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.1, 18, 64), frameMat);
@@ -214,7 +226,7 @@ export function buildHub(ctx) {
     lookAt: new THREE.Vector3(0, 2.4, -3),
     update(t, dt) {
       if (!ctx.reducedMotion) {
-        bigRing.rotation.z = t * 0.05; ring2.rotation.y = t * 0.11; ring3.rotation.x = 0.4 + Math.sin(t * 0.12) * 0.25;
+        bigRing.rotation.z = t * 0.035; ring2.rotation.y = t * 0.07; ring3.rotation.x = -0.14 + Math.sin(t * 0.12) * 0.07;
         floaters.forEach((f, i) => {
           f.rotation.x += f.userData.spin.x * dt; f.rotation.y += f.userData.spin.y * dt;
           f.position.y = f.userData.baseY + Math.sin(t * 0.5 + i * 1.7) * 0.35;

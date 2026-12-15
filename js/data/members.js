@@ -95,7 +95,7 @@ export const MEMBERS = [
     description: null,
     skills: [],
     projects: [],
-    socialLinks: [{ label: 'Zalo', url: 'https://zalo.me/0325077621', display: 'zalo.me/0325077621' }],
+    socialLinks: [{ label: 'Zalo', url: 'https://zalo.me/0325077621', display: 'zalo.me' }],
     worldId: 'chrome',
   },
   {
@@ -107,7 +107,7 @@ export const MEMBERS = [
     description: null,
     skills: [],
     projects: [],
-    socialLinks: [{ label: 'Zalo', url: 'https://zalo.me/0584429837', display: 'zalo.me/0584429837' }],
+    socialLinks: [{ label: 'Zalo', url: 'https://zalo.me/0584429837', display: 'zalo.me' }],
     worldId: 'cosmic',
   },
   {
@@ -119,7 +119,7 @@ export const MEMBERS = [
     description: null,
     skills: [],
     projects: [],
-    socialLinks: [{ label: 'Zalo', url: 'https://zalo.me/0363194767', display: 'zalo.me/0363194767' }],
+    socialLinks: [{ label: 'Zalo', url: 'https://zalo.me/0363194767', display: 'zalo.me' }],
     worldId: 'abandoned',
   },
   {
@@ -131,7 +131,7 @@ export const MEMBERS = [
     description: null,
     skills: [],
     projects: [],
-    socialLinks: [{ label: 'Zalo', url: 'https://zalo.me/0931248463', display: 'zalo.me/0931248463' }],
+    socialLinks: [{ label: 'Zalo', url: 'https://zalo.me/0931248463', display: 'zalo.me' }],
     worldId: 'dream',
   },
   {
@@ -143,7 +143,7 @@ export const MEMBERS = [
     description: null,
     skills: [],
     projects: [],
-    socialLinks: [{ label: 'Zalo', url: 'https://zalo.me/0392404724', display: 'zalo.me/0392404724' }],
+    socialLinks: [{ label: 'Zalo', url: 'https://zalo.me/0392404724', display: 'zalo.me' }],
     worldId: 'neon',
   },
 ];

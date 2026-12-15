@@ -50,7 +50,7 @@ export class Engine {
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
 
-    this.camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.1, 220);
+    this.camera = new THREE.PerspectiveCamera(innerWidth / innerHeight < 1 ? 76 : 58, innerWidth / innerHeight, 0.1, 220);
     this.camera.position.set(0, 2.4, 15.5);
     this.raycaster = new THREE.Raycaster();
     this.clock = new THREE.Clock();
@@ -79,6 +79,7 @@ export class Engine {
   handleResize() {
     if (!this.available) return;
     this.camera.aspect = innerWidth / innerHeight;
+    this.camera.fov = this.camera.aspect < 1 ? 76 : 58; // màn dọc: mở góc nhìn ngang
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(innerWidth, innerHeight);
   }

@@ -89,12 +89,13 @@ function renderContacts() {
   $('#contact-grid').innerHTML = MEMBERS.map((m) => {
     const zalo = m.socialLinks[0];
     if (!zalo) return '';
+    const w = worldOf(m);
     return `
     <a class="contact-link" href="${esc(zalo.url)}" target="_blank" rel="noopener noreferrer"
-       aria-label="Zalo của ${esc(m.displayName)}: ${esc(zalo.display)}">
+       aria-label="Kết nối Zalo với ${esc(m.displayName)}">
       <img src="${esc(m.avatar)}" alt="Avatar ${esc(m.displayName)}" loading="lazy">
       <span><span class="cl-name" style="display:block">${esc(m.displayName)}</span>
-      <span class="cl-sub">${esc(zalo.display)}</span></span>
+      <span class="cl-sub">World ${w.index} · ${esc(w.name)}</span></span>
       <img class="cl-zalo" src="zl.png" alt="" aria-hidden="true">
     </a>`;
   }).join('');
@@ -152,7 +153,7 @@ function renderProfile(m) {
             <a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(s.label)} của ${esc(m.displayName)}">
               <img class="ps-ico" src="zl.png" alt="" aria-hidden="true">
               <span class="ps-label">${esc(s.label)}</span>
-              <span class="ps-url">${esc(s.display || s.url)}</span>
+              <span class="ps-url">Nhấn để kết nối ↗</span>
             </a>`).join('')}
         </div>
       </div>`);
