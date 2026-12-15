@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Liminal Team · Zalo Bio</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --cyan: #00ffff;
+      --magenta: #ff66ff;
+      --violet: #c084fc;
+      --aqua: #00ffc3;
+      --bg-deep: #070a10;
+      --card-bg1: rgba(12, 22, 34, 0.96);
+      --card-bg2: rgba(5, 10, 18, 0.96);
+    }
+
+    html, body {
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      background: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(0, 255, 255, 0.08), transparent 35%),
+        radial-gradient(circle at 85% 80%, rgba(255, 0, 255, 0.08), transparent 40%),
+        repeating-linear-gradient(45deg, rgba(0,255,200,0.015) 0 2px, transparent 2px 8px);
+      font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 32px 16px;
+      color: #e0f2fe;
+      position: relative;
+      isolation: isolate;
+    }
+
+    /* ===== NỀN AURORA ĐỘNG ===== */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -20%;
+      background:
+        radial-gradient(circle at 30% 40%, rgba(0, 255, 255, 0.10), transparent 45%),
+        radial-gradient(circle at 70% 60%, rgba(255, 0, 255, 0.10), transparent 45%),
+        radial-gradient(circle at 50% 20%, rgba(0, 255, 195, 0.06), transparent 50%);
+      animation: aurora 14s ease-in-out infinite alternate;
+      pointer-events: none;
+      z-index: -2;
+      filter: blur(20px);
+    }
+
+    @keyframes aurora {
+      0%   { transform: translate3d(0,0,0) scale(1); opacity: 0.75; }
+      50%  { transform: translate3d(-2%, 2%, 0) scale(1.05); opacity: 1; }
+      100% { transform: translate3d(2%, -2%, 0) scale(1.08); opacity: 0.85; }
+    }
+
+    /* ===== HẠT SÁNG TRÔI ===== */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle, rgba(0, 255, 255, 0.55) 1px, transparent 1.5px),
+        radial-gradient(circle, rgba(255, 102, 255, 0.45) 1px, transparent 1.5px),
+        radial-gradient(circle, rgba(0, 255, 195, 0.40) 1px, transparent 1.5px);
+      background-size: 220px 220px, 360px 360px, 480px 480px;
+      background-position: 0 0, 80px 140px, 200px 60px;
+      animation: stars 22s linear infinite;
+      pointer-events: none;
+      z-index: -1;
+      opacity: 0.55;
+      mask-image: radial-gradient(circle at 50% 50%, #000 40%, transparent 90%);
+    }
+
+    @keyframes stars {
+      0%   { background-position: 0 0, 80px 140px, 200px 60px; }
+      100% { background-position: 220px 440px, 440px 500px, 680px 540px; }
+    }
+
+    /* ===== CONTAINER ===== */
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      padding: 42px 32px 30px;
+      background:
+        linear-gradient(145deg, rgba(10, 18, 28, 0.88), rgba(4, 8, 14, 0.88));
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
+      border-radius: 54px;
+      border: 1px solid rgba(0, 255, 255, 0.22);
+      box-shadow:
+        0 0 60px rgba(0, 255, 255, 0.14),
+        0 0 120px rgba(255, 0, 255, 0.09),
+        inset 0 0 60px rgba(0, 255, 255, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 32px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .container::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 54px;
+      padding: 2px;
+      background: linear-gradient(135deg, #00ffff, #00ffc3, #c084fc, #ff66ff, #00ffff);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      opacity: 0.75;
+    }
+
+    .container::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        115deg,
+        transparent 30%,
+        rgba(0, 255, 255, 0.10) 45%,
+        rgba(255, 102, 255, 0.10) 55%,
+        transparent 70%
+      );
+      transform: translateX(-100%);
+      animation: sweepContainer 8s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes sweepContainer {
+      0%, 100% { transform: translateX(-100%); }
+      50%      { transform: translateX(100%); }
+    }
+
+    /* ===== AVATAR TEAM — BO TRÒN TUYỆT ĐỐI ===== */
+    .team-avatar-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .team-avatar-ring {
+      position: relative;
+      width: 170px;
+      height: 170px;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      padding: 4px;
+      box-sizing: border-box;
+      background: linear-gradient(135deg, #00ffff, #00ffc3, #c084fc, #ff66ff, #00ffff);
+      box-shadow:
+        0 0 28px #00ffffaa,
+        0 0 60px #00ffff66,
+        0 0 100px #ff00ff44;
+      transition: box-shadow 0.4s;
+      /* BỎ overflow: hidden — để glow lan ra ngoài, không cắt ảnh */
+    }
+
+    .team-avatar-ring::before {
+      content: "";
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      background: conic-gradient(from 180deg, transparent, #00ffff88, transparent, #ff66ff88, transparent);
+      filter: blur(10px);
+      z-index: -1;
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    .team-avatar {
+      width: 100%;
+      height: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      border: 3px solid #0a121c;
+      box-sizing: border-box;
+      background: #101820;
+      transition: 0.4s;
+    }
+
+    .team-avatar-wrap:hover .team-avatar-ring {
+      box-shadow:
+        0 0 40px #ff66ffcc,
+        0 0 80px #ff00ff88,
+        0 0 130px #00ffff55;
+    }
+
+    .team-name {
+      font-size: 1.7rem;
+      font-weight: 900;
+      letter-spacing: 3px;
+      background: linear-gradient(135deg, #a5f3fc 0%, #c084fc 45%, #ff99ff 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 20px #00ffff80, 0 0 40px #c084fc70, 0 0 60px #ff66ff50;
+      position: relative;
+    }
+
+    .team-sub {
+      font-size: 0.82rem;
+      color: #7dd3fc;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      opacity: 0.9;
+      text-shadow: 0 0 10px #00ffff66;
+    }
+
+    /* ===== PHÂN CÁCH ===== */
+    .divider {
+      width: 88%;
+      height: 2px;
+      border-radius: 2px;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        #00ffffaa 18%,
+        #c084fcaa 50%,
+        #ff66ffaa 82%,
+        transparent 100%
+      );
+      box-shadow:
+        0 0 14px #00ffff99,
+        0 0 28px #ff66ff66;
+      margin: 6px 0 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .divider::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, #00ffff 40%, #00ffff 70%, transparent 100%);
+      box-shadow:
+        0 0 14px #00ffff,
+        0 0 28px #00ffffaa,
+        0 0 50px #ff66ff88;
+      animation: dotPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes dotPulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+      50%      { transform: translate(-50%, -50%) scale(1.5); opacity: 0.65; }
+    }
+
+    /* ===== CARD ===== */
+    .cards {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      width: 100%;
+      position: relative;
+      z-index: 1;
+    }
+
+    .zalo-card {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      width: 100%;
+      padding: 18px 26px;
+      background: linear-gradient(145deg, var(--card-bg1), var(--card-bg2));
+      border-radius: 30px;
+      border: 1px solid rgba(0, 255, 255, 0.24);
+      box-shadow:
+        0 12px 32px rgba(0, 0, 0, 0.80),
+        0 0 24px rgba(0, 255, 255, 0.14),
+        0 8px 18px rgba(0, 0, 0, 0.95),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        inset 0 0 22px rgba(0, 255, 255, 0.06);
+      transition: all 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+      position: relative;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .zalo-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 30px;
+      padding: 2px;
+      background: linear-gradient(135deg, #00ffff80, #ff00ff60, #00ffaa80, #00ffff80);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      opacity: 0.55;
+      transition: opacity 0.4s;
+    }
+
+    .zalo-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -60%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(
+        100deg,
+        transparent 0%,
+        rgba(0, 255, 255, 0.12) 45%,
+        rgba(255, 102, 255, 0.12) 55%,
+        transparent 100%
+      );
+      transform: skewX(-18deg);
+      transition: left 0.85s cubic-bezier(0.2, 0.9, 0.3, 1);
+      pointer-events: none;
+    }
+
+    .zalo-card:hover::after {
+      left: 130%;
+    }
+
+    .zalo-card:hover {
+      transform: translateY(-8px) scale(1.012);
+      border-color: rgba(0, 255, 255, 0.7);
+      box-shadow:
+        0 26px 48px rgba(0, 0, 0, 0.9),
+        0 0 40px #00ffff55,
+        0 0 80px #ff00ff33,
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        inset 0 0 30px #00ffff26;
+    }
+
+    .zalo-card:hover::before {
+      opacity: 1;
+    }
+
+    .zalo-card:active {
+      transform: translateY(-2px) scale(0.992);
+      box-shadow:
+        0 10px 20px rgba(0, 0, 0, 0.85),
+        0 0 24px #00ffff77,
+        inset 0 0 24px #00ffff3a;
+    }
+
+    /* ===== AVATAR CÁ NHÂN — BO TRÒN TUYỆT ĐỐI ===== */
+    .card-avatar-wrap {
+      position: relative;
+      width: 84px;
+      height: 84px;
+      aspect-ratio: 1 / 1;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      padding: 3px;
+      box-sizing: border-box;
+      background: linear-gradient(135deg, #00ffff, #00ffc3, #c084fc, #ff66ff, #00ffff);
+      box-shadow:
+        0 0 16px #00ffffaa,
+        0 0 32px #00ffff66;
+      transition: 0.3s;
+      /* BỎ overflow: hidden — không cắt ảnh */
+    }
+
+    .card-avatar {
+      width: 100%;
+      height: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      border: 2px solid #0a121c;
+      box-sizing: border-box;
+      background: #101820;
+    }
+
+    .zalo-card:hover .card-avatar-wrap {
+      box-shadow:
+        0 0 22px #ff66ffcc,
+        0 0 46px #ff00ff88;
+      transform: scale(1.08);
+    }
+
+    /* ===== KHỐI TÊN + LINK ===== */
+    .card-text {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .card-name {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      background: linear-gradient(135deg, #e0f2fe 0%, #a5f3fc 40%, #c084fc 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 14px #00ffff85, 0 0 26px #c084fc65;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: left;
+    }
+
+    .card-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 40px;
+      background: linear-gradient(135deg, rgba(0, 255, 255, 0.10), rgba(255, 102, 255, 0.08));
+      border: 1px solid rgba(0, 255, 255, 0.28);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #a5f3fc;
+      letter-spacing: 0.4px;
+      width: fit-content;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow:
+        0 0 12px #00ffff33,
+        inset 0 0 8px #00ffff1a;
+      text-shadow: 0 0 8px #00ffff66;
+      transition: all 0.3s;
+    }
+
+    .card-link .link-icon {
+      font-size: 0.9rem;
+      color: #00ffc3;
+      filter: drop-shadow(0 0 6px #00ffc3);
+      flex-shrink: 0;
+    }
+
+    .zalo-card:hover .card-link {
+      background: linear-gradient(135deg, rgba(0, 255, 255, 0.20), rgba(255, 102, 255, 0.16));
+      border-color: rgba(0, 255, 255, 0.6);
+      color: #ffffff;
+      box-shadow:
+        0 0 20px #00ffff66,
+        inset 0 0 12px #00ffff33;
+      text-shadow: 0 0 12px #00ffffaa;
+    }
+
+    /* ===== ICON ZALO — BO TRÒN TUYỆT ĐỐI ===== */
+    .zalo-icon {
+      width: 54px;
+      height: 54px;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background: #0f1a24;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 2px solid #00ffc3;
+      box-shadow: 0 0 16px #00ffc3aa, 0 0 34px #00ffc355;
+      transition: 0.25s;
+      overflow: hidden;
+      padding: 0;
+      position: relative;
+    }
+
+    .zalo-icon::before {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, transparent, #00ffc388, transparent, #ff66ff88, transparent);
+      filter: blur(6px);
+      z-index: -1;
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    .zalo-icon img {
+      width: 100%;
+      height: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      object-position: center;
+      border-radius: 50%;
+      display: block;
+      filter: drop-shadow(0 0 6px #00ffff);
+      transition: 0.25s;
+    }
+
+    .zalo-card:hover .zalo-icon {
+      border-color: #ff99ff;
+      box-shadow: 0 0 22px #ff99ffcc, 0 0 42px #ff66ff77;
+      transform: scale(1.06);
+    }
+
+    .zalo-card:hover .zalo-icon img {
+      filter: drop-shadow(0 0 10px #ff99ff);
+    }
+
+    /* ===== MŨI TÊN ===== */
+    .card-arrow {
+      font-size: 1.4rem;
+      color: #00ffff;
+      text-shadow: 0 0 14px #00ffff, 0 0 28px #00ffffaa;
+      flex-shrink: 0;
+      transition: 0.3s;
+    }
+
+    .zalo-card:hover .card-arrow {
+      transform: translateX(6px);
+      color: #ff99ff;
+      text-shadow: 0 0 16px #ff99ff, 0 0 32px #ff66ffcc;
+    }
+
+    /* ===== BẢN QUYỀN ===== */
+    .copyright {
+      text-align: center;
+      font-size: 0.88rem;
+      padding: 14px 0 4px;
+      color: #9bb8d4;
+      letter-spacing: 1.8px;
+      font-weight: 300;
+      border-top: 1px solid rgba(0, 255, 255, 0.18);
+      width: 100%;
+      margin-top: 8px;
+      text-shadow: 0 0 10px #00ffff44;
+      position: relative;
+      z-index: 1;
+    }
+
+    .copyright span {
+      font-weight: 700;
+      background: linear-gradient(135deg, #a5f3fc, #d9b3ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 14px #00ffff85;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 700px) {
+      .container {
+        padding: 28px 16px 20px;
+        border-radius: 36px;
+        gap: 22px;
+      }
+      .team-avatar-ring {
+        width: 130px;
+        height: 130px;
+      }
+      .team-name {
+        font-size: 1.3rem;
+        letter-spacing: 2px;
+      }
+      .zalo-card {
+        padding: 14px 16px;
+        gap: 12px;
+        border-radius: 24px;
+      }
+      .card-avatar-wrap {
+        width: 66px;
+        height: 66px;
+      }
+      .zalo-icon {
+        width: 46px;
+        height: 46px;
+      }
+      .card-name {
+        font-size: 1rem;
+      }
+      .card-link {
+        font-size: 0.72rem;
+        padding: 4px 10px;
+        gap: 6px;
+      }
+      .card-arrow {
+        font-size: 1.15rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <div class="team-avatar-wrap">
+      <div class="team-avatar-ring">
+        <img class="team-avatar" src="avata.png" alt="Team Liminal Avatar">
+      </div>
+      <div class="team-name">LIMINAL TEAM</div>
+      <div class="team-sub">Zalo Bio</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="cards">
+
+      <!-- Card 1 -->
+      <a class="zalo-card" href="https://zalo.me/0325077621" target="_blank" rel="noopener">
+        <div class="card-avatar-wrap">
+          <img class="card-avatar" src="avata1.png" alt="Avatar Zalo 1">
+        </div>
+        <div class="card-text">
+          <div class="card-name">Hải Hậu</div>
+          <div class="card-link"><span class="link-icon">🔗</span> zalo.me/0325077621</div>
+        </div>
+        <div class="zalo-icon">
+          <img src="zl.png" alt="Zalo icon">
+        </div>
+        <div class="card-arrow">➜</div>
+      </a>
+
+      <!-- Card 2 -->
+      <a class="zalo-card" href="https://zalo.me/0584429837" target="_blank" rel="noopener">
+        <div class="card-avatar-wrap">
+          <img class="card-avatar" src="avata2.png" alt="Avatar Zalo 2">
+        </div>
+        <div class="card-text">
+          <div class="card-name">Trần Đức</div>
+          <div class="card-link"><span class="link-icon">🔗</span> zalo.me/0584429837</div>
+        </div>
+        <div class="zalo-icon">
+          <img src="zl.png" alt="Zalo icon">
+        </div>
+        <div class="card-arrow">➜</div>
+      </a>
+
+      <!-- Card 3 -->
+      <a class="zalo-card" href="https://zalo.me/0363194767" target="_blank" rel="noopener">
+        <div class="card-avatar-wrap">
+          <img class="card-avatar" src="avata3.png" alt="Avatar Zalo 3">
+        </div>
+        <div class="card-text">
+          <div class="card-name">Hoàng Lâm</div>
+          <div class="card-link"><span class="link-icon">🔗</span> zalo.me/0363194767</div>
+        </div>
+        <div class="zalo-icon">
+          <img src="zl.png" alt="Zalo icon">
+        </div>
+        <div class="card-arrow">➜</div>
+      </a>
+
+      <!-- Card 4 -->
+      <a class="zalo-card" href="https://zalo.me/0931248463" target="_blank" rel="noopener">
+        <div class="card-avatar-wrap">
+          <img class="card-avatar" src="avata4.png" alt="Avatar Zalo 4">
+        </div>
+        <div class="card-text">
+          <div class="card-name">Minh Trí</div>
+          <div class="card-link"><span class="link-icon">🔗</span> zalo.me/0931248463</div>
+        </div>
+        <div class="zalo-icon">
+          <img src="zl.png" alt="Zalo icon">
+        </div>
+        <div class="card-arrow">➜</div>
+      </a>
+
+      <!-- Card 5 -->
+      <a class="zalo-card" href="https://zalo.me/0392404724" target="_blank" rel="noopener">
+        <div class="card-avatar-wrap">
+          <img class="card-avatar" src="avata5.png" alt="Avatar Zalo 5">
+        </div>
+        <div class="card-text">
+          <div class="card-name">Anh Thế</div>
+          <div class="card-link"><span class="link-icon">🔗</span> zalo.me/0392404724</div>
+        </div>
+        <div class="zalo-icon">
+          <img src="zl.png" alt="Zalo icon">
+        </div>
+        <div class="card-arrow">➜</div>
+      </a>
+
+    </div>
+
+    <div class="copyright">
+      © 2026@ <span>admin-Liminal</span>
+    </div>
+
+  </div>
+
+</body>
+</html>

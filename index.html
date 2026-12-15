@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="LIMINAL MULTIVERSE — YOUR TEAM. YOUR UNIVERSE. Khám phá thế giới 3D riêng của từng thành viên Liminal Team.">
+  <title>LIMINAL MULTIVERSE — Every Member Has A World</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="avata.png">
+  <link rel="stylesheet" href="css/main.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.min.js" } }
+  </script>
+</head>
+<body>
+
+  <!-- ===== WebGL canvas (cố định sau toàn bộ giao diện) ===== -->
+  <canvas id="gl" aria-label="Môi trường 3D đa vũ trụ Liminal"></canvas>
+  <div class="no-webgl" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+  <div id="flash" aria-hidden="true"></div>
+
+  <!-- ===== Intro ===== -->
+  <div id="intro" role="dialog" aria-label="Mở đầu trải nghiệm">
+    <div class="intro-kicker">Liminal Team presents</div>
+    <div class="intro-title" id="intro-title" aria-label="LIMINAL MULTIVERSE"></div>
+    <div id="intro-bar"><div id="intro-fill"></div></div>
+    <button class="intro-skip" id="intro-skip" type="button">Skip Intro →</button>
+  </div>
+
+  <!-- ===== Navigation ===== -->
+  <header class="nav" id="nav">
+    <a class="nav-brand" href="#home" data-navlink="home" aria-label="Liminal Multiverse — về trang chủ">
+      <img src="avata.png" alt="Avatar Liminal Team">
+      <span><span class="nb-name">LIMINAL</span><span class="nb-sub">MULTIVERSE</span></span>
+    </a>
+    <nav class="nav-links" aria-label="Điều hướng chính">
+      <a href="#home" data-nav="home">Home</a>
+      <a href="#multiverse" data-nav="multiverse">Multiverse</a>
+      <a href="#members" data-nav="members">Members</a>
+      <a href="#projects" data-nav="projects">Projects</a>
+      <a href="#about" data-nav="about">About</a>
+      <a href="#contact" data-nav="contact">Contact</a>
+    </nav>
+    <div class="nav-right">
+      <a class="nav-cta magnetic" href="#contact" data-nav="contact">Liên Hệ</a>
+      <div class="audio-ctl" id="audio-ctl">
+        <button class="audio-btn" id="audio-toggle" type="button" aria-label="Bật/tắt âm thanh môi trường" aria-pressed="false" title="Âm thanh môi trường (tự tạo bằng WebAudio)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/>
+            <g class="snd-waves" opacity="0.35"><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></g>
+            <line class="snd-mute" x1="16" y1="9" x2="22" y2="15"/><line class="snd-mute" x1="22" y1="9" x2="16" y2="15"/>
+          </svg>
+        </button>
+        <input class="audio-vol" id="audio-volume" type="range" min="0" max="100" value="50" aria-label="Âm lượng">
+      </div>
+      <button class="burger" id="burger" type="button" aria-label="Mở menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <nav class="mobile-menu" id="mobile-menu" aria-label="Menu di động">
+    <a href="#home">Home</a>
+    <a href="#multiverse">Multiverse</a>
+    <a href="#members">Members</a>
+    <a href="#projects">Projects</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </nav>
+
+  <!-- ===== Tooltip portal 3D ===== -->
+  <div id="portal-tooltip" aria-hidden="true">
+    <div class="tt-name" id="tt-name"></div>
+    <div class="tt-world" id="tt-world"></div>
+  </div>
+
+  <main id="site">
+    <!-- ===== HERO ===== -->
+    <section class="hero" id="home">
+      <img class="hero-team reveal-hero" src="avata.png" alt="Avatar đội Liminal Team">
+      <div class="hero-pre reveal-hero">One Team · Multiple Worlds</div>
+      <h1 class="hero-title">
+        <span class="reveal-hero" style="display:block">LIMINAL</span>
+        <span class="line2 reveal-hero" style="display:block">MULTIVERSE</span>
+      </h1>
+      <p class="hero-tag reveal-hero">Your Team. Your Universe.</p>
+      <div class="hero-ctas reveal-hero">
+        <a class="btn btn-primary magnetic" href="#multiverse">Explore Universe</a>
+        <a class="btn btn-ghost magnetic" href="#members">Meet The Team</a>
+        <a class="btn btn-neon magnetic" href="#contact">Liên Hệ ↗</a>
+      </div>
+      <div class="hero-hint" aria-hidden="true">
+        <div class="mouse"></div>
+        <span>Scroll to enter the Multiverse</span>
+      </div>
+    </section>
+
+    <!-- ===== MULTIVERSE HUB ===== -->
+    <section id="multiverse">
+      <div class="wrap">
+        <div class="kicker reveal">Multiverse Hub</div>
+        <h2 class="h2 reveal">Every member<br>has a world.</h2>
+        <p class="lead reveal">
+          Năm thành viên — năm cánh cổng. Chạm vào một portal trong không gian 3D phía trên,
+          hoặc chọn một thế giới bên dưới để bước vào vũ trụ riêng của từng người.
+        </p>
+        <div class="hub-stage-note reveal" id="hub-note">
+          <span class="dot"></span>
+          <span id="hub-note-text">Di chuyển chuột / chạm để chọn portal ở Hub 3D</span>
+        </div>
+        <div class="portal-grid" id="portal-grid" aria-label="Các thế giới thành viên"><!-- JS render từ data --></div>
+      </div>
+    </section>
+
+    <!-- ===== MEMBERS ===== -->
+    <section id="members">
+      <div class="wrap">
+        <div class="kicker reveal">The Team</div>
+        <h2 class="h2 reveal">Meet the inhabitants</h2>
+        <p class="lead reveal">Mỗi thành viên Liminal là chủ nhân của một thế giới. Vào thẳng thế giới của họ, hoặc kết nối nhanh qua Zalo.</p>
+        <div class="member-list" id="member-list"><!-- JS render từ data --></div>
+      </div>
+    </section>
+
+    <!-- ===== PROJECTS ===== -->
+    <section id="projects">
+      <div class="wrap">
+        <div class="kicker reveal">Showcase</div>
+        <h2 class="h2 reveal">Team projects</h2>
+        <div id="project-area"><!-- JS render: chỉ hiển thị dự án thật khi có dữ liệu --></div>
+      </div>
+    </section>
+
+    <!-- ===== ABOUT ===== -->
+    <section id="about">
+      <div class="wrap">
+        <div class="kicker reveal">About Liminal</div>
+        <h2 class="h2 reveal">One team.<br>Multiple worlds.</h2>
+        <p class="lead reveal">
+          LIMINAL MULTIVERSE là cổng vào số của Liminal Team — nơi mỗi thành viên không chỉ là một
+          hồ sơ, mà là cả một thế giới riêng: kiến trúc, ánh sáng, chuyển động và cá tính độc lập.
+          Hãy bước qua từng cánh cổng để gặp từng người theo cách của riêng họ.
+        </p>
+        <div class="about-grid">
+          <article class="about-card reveal">
+            <div class="ac-num">01</div>
+            <h3>THE HUB</h3>
+            <p>Không gian trung tâm chứa năm cánh cổng portal — điểm khởi hành cho mọi hành trình khám phá trong đa vũ trụ.</p>
+          </article>
+          <article class="about-card reveal">
+            <div class="ac-num">02</div>
+            <h3>PRIVATE WORLDS</h3>
+            <p>Mỗi thành viên sở hữu một thế giới 3D riêng biệt về môi trường, kiến trúc, ánh sáng và cách camera chuyển động.</p>
+          </article>
+          <article class="about-card reveal">
+            <div class="ac-num">03</div>
+            <h3>REAL PEOPLE</h3>
+            <p>Dữ liệu thành viên, avatar và liên kết đều là thông tin thật của team — không bịa đặt, không cá nhân giả.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== FOOTER / CONTACT ===== -->
+  <footer id="contact">
+    <div class="wrap">
+      <div class="kicker reveal">Contact</div>
+      <h2 class="h2 reveal">Connect with the team</h2>
+      <p class="lead reveal">Tất cả liên kết Zalo chính thức của thành viên Liminal Team.</p>
+      <div class="contact-grid" id="contact-grid"><!-- JS render --></div>
+      <div class="footer-bottom">
+        <span>© 2026 @ <span class="fb-brand">admin-Liminal</span></span>
+        <span>LIMINAL MULTIVERSE — EVERY MEMBER HAS A WORLD</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===== MEMBER WORLD VIEW ===== -->
+  <div id="world-view" aria-live="polite">
+    <div class="world-watermark" id="wv-watermark">WORLD</div>
+    <div class="world-topbar">
+      <button class="wv-btn" id="wv-back" type="button">← Back to Hub</button>
+      <div class="world-nav">
+        <button class="wv-btn" id="wv-prev" type="button" aria-label="Thế giới trước">‹ Prev</button>
+        <button class="wv-btn" id="wv-next" type="button" aria-label="Thế giới tiếp theo">Next ›</button>
+      </div>
+    </div>
+    <aside class="profile-panel" id="profile-panel" aria-label="Hồ sơ thành viên"><!-- JS render --></aside>
+    <div class="world-hint" id="wv-hint">Exploring a private world · ESC để quay về Hub</div>
+  </div>
+
+  <script src="vendor/gsap.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
