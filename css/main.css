@@ -236,7 +236,10 @@ body.in-world .wv-anim { animation: wvIn .7s cubic-bezier(.2,.9,.25,1) forwards;
   .index-row { grid-template-columns: auto 1fr auto; }
   .index-row .ir-avatar { display: none; }
   .ir-actions { flex-direction: row; gap: 16px; }
-  .portal-label .pl-name { font-size: .82rem; }
+  .portal-label { padding: 6px 8px; }
+  .portal-label .pl-name { font-size: .72rem; }
+  .portal-label .pl-world { display: none; }
+  .portal-label .pl-dot { margin-bottom: 4px; }
   .wv-block { bottom: 92px; }
   .wv-name { font-size: clamp(2.1rem, 11vw, 3.2rem); }
   .world-watermark { writing-mode: horizontal-tb; top: auto; bottom: auto; top: 128px; right: 16px; font-size: clamp(1.4rem, 7vw, 2.2rem); opacity: .35; }

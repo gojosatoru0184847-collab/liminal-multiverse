@@ -178,7 +178,7 @@ export class Engine {
 
     // Chiếu vị trí portal (Hub) ra tọa độ màn hình cho nhãn HTML neo không gian
     if (this.currentKey === 'hub' && this.onPortalsFrame && this.current.portals?.length) {
-      const items = this.current.portals.map((hit) => {
+      const items = this.current.portals.map((hit, idx) => {
         const g = hit.userData.group;
         g.getWorldPosition(this._projV);
         const dist = this.camera.position.distanceTo(this._projV);
@@ -187,7 +187,7 @@ export class Engine {
         const yCenter = (-v.y * 0.5 + 0.5) * innerHeight;
         // Nhãn nằm NGAY DƯỚI cổng (không che avatar trong portal)
         const rPx = (2.0 * g.scale.x * (innerHeight * 0.5)) / (dist * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)));
-        const y = yCenter + rPx + 26;
+        const y = yCenter + rPx + 26 + (this.camera.aspect < 1 ? (idx % 2 ? 38 : -4) : 0);
         return {
           memberId: hit.userData.memberId, x, y, dist,
           visible: v.z < 1 && x > -60 && x < innerWidth + 60 && y > -40 && y < innerHeight + 40,

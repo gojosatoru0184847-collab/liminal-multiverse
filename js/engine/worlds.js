@@ -298,7 +298,7 @@ export function buildHub(ctx) {
     portals.push(hit);
   });
 
-  const camBase = new THREE.Vector3(0, 2.4, 14.2);
+  const camBase = new THREE.Vector3(0, 2.4, (ctx.camera?.aspect || 1.6) < 0.8 ? 18.2 : 14.2);
   return {
     scene, portals,
     cameraPos: camBase,
