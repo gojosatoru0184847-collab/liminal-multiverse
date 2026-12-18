@@ -181,6 +181,9 @@ body.in-world footer { opacity: 0; pointer-events: none; }
 .contact-row .cr-name { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.1rem, 2.6vw, 1.5rem); display: block; }
 .contact-row .cr-world { font-size: .66rem; font-weight: 700; letter-spacing: .3em; text-transform: uppercase; color: var(--ink3); display: block; margin-top: 4px; }
 .contact-row .cr-zalo { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 12px rgba(0,194,255,.35); transition: transform .3s; }
+.contact-row .avatar-disc { width: 54px; height: 54px; border-radius: 50%; background: #5865F2; display: grid; place-items: center; font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; color: #fff; box-shadow: 0 0 16px rgba(88,101,242,.5); flex-shrink: 0; }
+.contact-row .cr-arrow { font-size: 1.2rem; color: var(--c, var(--ink2)); transition: transform .3s; }
+.contact-row:hover .cr-arrow { transform: translate(3px,-3px); }
 .contact-row:hover .cr-zalo { transform: scale(1.15) rotate(-6deg); }
 .footer-bottom { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; color: var(--ink3); font-size: .78rem; font-weight: 600; letter-spacing: .16em; }
 .footer-bottom .fb-brand { color: var(--ink); font-weight: 800; }
