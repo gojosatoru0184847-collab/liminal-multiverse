@@ -55,9 +55,9 @@ sung vào `js/data/members.js` (`role`, `description`, `skills`, `projects`).
 
 | # | Thành viên | Avatar | World | Zalo |
 |---|-----------|--------|-------|------|
-| 1 | Hải Hậu | avata1.png | 01 · Chrome Dimension | Có (link Zalo) |
-| 2 | Trần Đức | avata2.png | 02 · Cosmic Void | Có (link Zalo) |
-| 3 | Hoàng Lâm | avata3.png | 03 · Abandoned Future | Có (link Zalo) |
+| 1 | Hoàng Lâm | avata3.png | 01 · Abandoned Future | Có (link Zalo) |
+| 2 | Hải Hậu | avata1.png | 02 · Chrome Dimension | Có (link Zalo) |
+| 3 | Trần Đức | avata2.png | 03 · Cosmic Void | Có (link Zalo) |
 | 4 | Minh Trí | avata4.png | 04 · Digital Dream | Có (link Zalo) |
 | 5 | Anh Thế | avata5.png | 05 · Neon Frontier | Có (link Zalo) |
 | 6 | Anh Định | avata6.jpg | 06 · Sunset Reach | Có (link Zalo) |

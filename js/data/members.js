@@ -20,7 +20,7 @@ export const TEAM = {
 export const WORLDS = {
   chrome: {
     id: 'chrome',
-    index: '01',
+    index: '02',
     name: 'CHROME DIMENSION',
     accent: '#9fd8ff',
     accent2: '#e8eef7',
@@ -33,7 +33,7 @@ export const WORLDS = {
   },
   cosmic: {
     id: 'cosmic',
-    index: '02',
+    index: '03',
     name: 'COSMIC VOID',
     accent: '#6ee7d8',
     accent2: '#b79cff',
@@ -46,7 +46,7 @@ export const WORLDS = {
   },
   abandoned: {
     id: 'abandoned',
-    index: '03',
+    index: '01',
     name: 'ABANDONED FUTURE',
     accent: '#ffb454',
     accent2: '#9db8a4',
@@ -100,6 +100,18 @@ export const WORLDS = {
 
 export const MEMBERS = [
   {
+    id: 'hoang-lam',
+    username: 'Hoàng Lâm',
+    displayName: 'Hoàng Lâm',
+    avatar: 'avata3.png',
+    role: null,
+    description: null,
+    skills: [],
+    projects: [],
+    socialLinks: [{ label: 'Zalo', url: 'https://zalo.me/0363194767', display: 'zalo.me' }],
+    worldId: 'abandoned',
+  },
+  {
     id: 'hai-hau',
     username: 'Hải Hậu',
     displayName: 'Hải Hậu',
@@ -122,18 +134,6 @@ export const MEMBERS = [
     projects: [],
     socialLinks: [{ label: 'Zalo', url: 'https://zalo.me/0584429837', display: 'zalo.me' }],
     worldId: 'cosmic',
-  },
-  {
-    id: 'hoang-lam',
-    username: 'Hoàng Lâm',
-    displayName: 'Hoàng Lâm',
-    avatar: 'avata3.png',
-    role: null,
-    description: null,
-    skills: [],
-    projects: [],
-    socialLinks: [{ label: 'Zalo', url: 'https://zalo.me/0363194767', display: 'zalo.me' }],
-    worldId: 'abandoned',
   },
   {
     id: 'minh-tri',
