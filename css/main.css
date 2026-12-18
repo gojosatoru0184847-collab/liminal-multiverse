@@ -13,6 +13,12 @@
 }
 html { scroll-behavior: smooth; }
 body { background: var(--bg); color: var(--ink); font-weight: 500; font-family: var(--font-body); overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+/* Lớp hạt nhiễu siêu mịn phủ toàn trang: phá vệt loang màu (anti-banding) + tạo chất film */
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: .045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
 ::selection { background: var(--acc); color: #050609; }
 a { color: inherit; }
 button { font-family: inherit; }

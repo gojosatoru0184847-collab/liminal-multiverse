@@ -38,7 +38,7 @@ export class Engine {
 
     let renderer;
     try {
-      renderer = new THREE.WebGLRenderer({ canvas, antialias: !this.mobile, alpha: false, powerPreference: 'high-performance' });
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
     } catch (e) {
       onFallback?.(e);
       this.available = false;
@@ -106,6 +106,11 @@ export class Engine {
       mobile: this.mobile, reducedMotion: this.reducedMotion,
     };
     const built = BUILDERS[key](ctx);
+    // Dithering giúp chống vệt loang màu (banding) trên nền chuyển sắc/sương mù
+    built.scene.traverse((o) => {
+      const ms = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
+      ms.forEach((m) => { if ('dithering' in m) m.dithering = true; });
+    });
     this.current = built;
     this.currentKey = key;
     if (built.cameraPos) this.camera.position.copy(built.cameraPos);
