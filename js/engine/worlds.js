@@ -152,15 +152,16 @@ const loader = new THREE.TextureLoader();
 loader.setCrossOrigin('anonymous');
 
 export function buildHub(ctx) {
-  const scene = baseScene(0x050609, 0.017);
+  const scene = baseScene(0x050609, 0.013);
 
   scene.add(new THREE.AmbientLight(0x44546e, 2.0));
   const key = new THREE.DirectionalLight(0xdfe9f7, 3.0); key.position.set(6, 12, 8); scene.add(key);
   const core = new THREE.PointLight(0x67e8f9, 140, 70, 1.8); core.position.set(0, 3, 2); scene.add(core);
 
   // Starfield
-  scene.add(particles(ctx.mobile ? 700 : 1500, [34, 18, 26], 0xbdd7f2, 0.07, 4));
-  scene.add(particles(ctx.mobile ? 180 : 380, [22, 10, 14], 0x67e8f9, 0.05, 3));
+  scene.add(particles(ctx.mobile ? 1100 : 2200, [34, 18, 26], 0xbdd7f2, 0.08, 4));
+  scene.add(particles(ctx.mobile ? 320 : 620, [22, 10, 14], 0x67e8f9, 0.06, 3));
+  scene.add(particles(ctx.mobile ? 220 : 420, [16, 7, 10], 0xffffff, 0.045, 3));
 
   // TRUNG TÂM TRỜI (thay vòng cũ): lõi chrome + vành xiên + hành tinh nhỏ bay quanh,
   // lơ lửng phía trên các portal như thiên thể — vật thể đặc có chuyển động, không rối mắt.
@@ -211,10 +212,10 @@ export function buildHub(ctx) {
 
   // Khối hình học trôi xung quanh
   const floaters = [];
-  for (let i = 0; i < (ctx.mobile ? 14 : 30); i++) {
-    const geo = pick([new THREE.IcosahedronGeometry(rand(0.09, 0.3), 0), new THREE.OctahedronGeometry(rand(0.09, 0.26), 0), new THREE.TetrahedronGeometry(rand(0.1, 0.28), 0)]);
+  for (let i = 0; i < (ctx.mobile ? 22 : 44); i++) {
+    const geo = pick([new THREE.IcosahedronGeometry(rand(0.12, 0.42), 0), new THREE.OctahedronGeometry(rand(0.12, 0.36), 0), new THREE.TetrahedronGeometry(rand(0.13, 0.4), 0)]);
     const m = new THREE.Mesh(geo, Math.random() > 0.78 ? chrome : new THREE.MeshStandardMaterial({ color: 0x111b28, metalness: 0.7, roughness: 0.4, emissive: 0x081826 }));
-    m.position.set(rand(-17, 17), rand(-1, 7.5), rand(-16, -7));
+    m.position.set(rand(-16, 16), rand(-1, 8), rand(-13, -4));
     m.userData.spin = new THREE.Vector3(rand(-0.5, 0.5), rand(-0.5, 0.5), rand(-0.5, 0.5));
     m.userData.baseY = m.position.y;
     scene.add(m); floaters.push(m);
@@ -236,11 +237,17 @@ export function buildHub(ctx) {
     const arcR = aspectNow < 0.8 ? 6.1 : aspectNow < 1.25 ? 8.4 : 10.2;
     // Phân tầng chiều sâu: cổng giữa lớn/gần nhất, hai bên lùi xa dần (không đều tăm tắp)
     const centerDist = 1 - Math.abs(i / (MEMBERS.length - 1) - 0.5) * 2;
-    const depthZ = -6.8 + centerDist * 4.4;
+    const depthZ = -4.4 + centerDist * 2.8;
     const heightY = 1.5 + centerDist * 1.4;
-    const portalScale = 0.84 + centerDist * 0.29;
+    const portalScale = 0.9 + centerDist * 0.35;
     group.position.set(Math.sin(angle) * arcR, heightY, depthZ);
     group.scale.setScalar(portalScale);
+    // Vệt sáng phản chiếu dưới chân cổng trên mặt sàn
+    const pool = new THREE.Mesh(new THREE.CircleGeometry(2.3 * portalScale, 32),
+      new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0.13, blending: THREE.AdditiveBlending, depthWrite: false }));
+    pool.rotation.x = -Math.PI / 2;
+    pool.position.set(group.position.x, -3.38, group.position.z);
+    scene.add(pool);
 
     const frameMat = new THREE.MeshStandardMaterial({ color: 0xcfe0f2, metalness: 1, roughness: 0.22, emissive: accent.clone().multiplyScalar(0.12), envMap: chromeEnv(), envMapIntensity: 1.0 });
     const frame = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.1, 18, 64), frameMat);
@@ -276,10 +283,10 @@ export function buildHub(ctx) {
 
     // Mảnh vỡ quay quanh viền
     const shards = new THREE.Group();
-    for (let s = 0; s < 10; s++) {
-      const shard = new THREE.Mesh(new THREE.TetrahedronGeometry(0.09, 0),
-        new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0.85 }));
-      const a = (s / 10) * Math.PI * 2;
+    for (let s = 0; s < 14; s++) {
+      const shard = new THREE.Mesh(new THREE.TetrahedronGeometry(0.11, 0),
+        new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0.9 }));
+      const a = (s / 14) * Math.PI * 2;
       shard.position.set(Math.cos(a) * 1.74, Math.sin(a) * 1.74, rand(-0.06, 0.06));
       shard.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3));
       shards.add(shard);
@@ -298,7 +305,7 @@ export function buildHub(ctx) {
     portals.push(hit);
   });
 
-  const camBase = new THREE.Vector3(0, 2.4, (ctx.camera?.aspect || 1.6) < 0.8 ? 18.2 : 14.2);
+  const camBase = new THREE.Vector3(0, 2.4, (ctx.camera?.aspect || 1.6) < 0.8 ? 16 : 13.2);
   return {
     scene, portals,
     cameraPos: camBase,
@@ -390,7 +397,7 @@ export function buildChromeWorld(ctx) {
     scene.add(s); shards.push(s);
   }
 
-  const anchor = addAvatarAnchor(scene, 'chrome', new THREE.Vector3(3.4, 2.7, -6), 2.4);
+  const anchor = addAvatarAnchor(scene, 'chrome', new THREE.Vector3(3.2, 2.7, -5), 3);
   return {
     scene, portals: [],
     cameraPos: new THREE.Vector3(0, 2.6, 13), lookAt: new THREE.Vector3(-1, 2.2, -6),
@@ -470,7 +477,7 @@ export function buildCosmicWorld(ctx) {
     new THREE.Vector3(8, 8.5, -16), new THREE.Vector3(20, 4, -12),
   ]);
 
-  const anchor = addAvatarAnchor(scene, 'cosmic', new THREE.Vector3(-3.6, 3.1, -9), 2.5);
+  const anchor = addAvatarAnchor(scene, 'cosmic', new THREE.Vector3(-3.4, 3.1, -7.5), 3.1);
   return {
     scene, portals: [],
     cameraPos: new THREE.Vector3(0, 2.8, 13), lookAt: new THREE.Vector3(0, 3, -8),
@@ -566,7 +573,7 @@ export function buildAbandonedWorld(ctx) {
   }
   scene.add(particles(ctx.mobile ? 600 : 1200, [9, 6, 26], 0xc9b78a, 0.045, 3));
 
-  const anchor = addAvatarAnchor(scene, 'abandoned', new THREE.Vector3(-2.6, 3.4, -26), 3.4);
+  const anchor = addAvatarAnchor(scene, 'abandoned', new THREE.Vector3(-2.4, 3.4, -22), 4.2);
   return {
     scene, portals: [],
     cameraPos: new THREE.Vector3(0, 2.2, 10), lookAt: new THREE.Vector3(0, 2.6, -20),
@@ -661,7 +668,7 @@ export function buildDreamWorld(ctx) {
   }
   swirl.position.set(2, 0, -7); scene.add(swirl);
 
-  const anchor = addAvatarAnchor(scene, 'dream', new THREE.Vector3(3.6, 3.1, -8), 2.4);
+  const anchor = addAvatarAnchor(scene, 'dream', new THREE.Vector3(3.4, 3.1, -6.5), 3);
   return {
     scene, portals: [],
     cameraPos: new THREE.Vector3(0, 2.6, 12.5), lookAt: new THREE.Vector3(0, 2.8, -8),
@@ -782,7 +789,7 @@ export function buildNeonWorld(ctx) {
   gateRing2.rotation.x = 0.5;
   gate.add(gateRing, gateRing2); gate.position.set(0, 3.5, -42); scene.add(gate);
 
-  const anchor = addAvatarAnchor(scene, 'neon', new THREE.Vector3(0, 4.6, -20), 2.8);
+  const anchor = addAvatarAnchor(scene, 'neon', new THREE.Vector3(0, 4.4, -16), 3.4);
   return {
     scene, portals: [],
     cameraPos: new THREE.Vector3(0, 2.2, 11), lookAt: new THREE.Vector3(0, 2.6, -20),
@@ -865,7 +872,7 @@ export function buildSunsetWorld(ctx) {
   }
   scene.add(particles(ctx.mobile ? 350 : 700, [17, 6, 14], 0xffc98a, 0.07, 2.5));
 
-  const anchor = addAvatarAnchor(scene, 'sunset', new THREE.Vector3(3.2, 2.6, -7), 2.4);
+  const anchor = addAvatarAnchor(scene, 'sunset', new THREE.Vector3(3.1, 2.6, -6), 3);
   return {
     scene, portals: [],
     cameraPos: new THREE.Vector3(0, 2.4, 12), lookAt: new THREE.Vector3(-1, 3, -12),
